@@ -13,7 +13,7 @@ import { isUp, newTrip, planOk, view } from './helpers';
 import { Restore, standalone } from './family';
 
 const start = () => { const id = newTrip(), s = get(); go(s.people.some(p => !p.gone) ? `/trip/${id}/who` : `/family/add?trip=${id}`); };
-const DEMO: Piece[] = [...['white', 'teal', 'red', 'navy', 'grey', 'denim', 'sand', 'olive'].map(c => ({ k: 'roll' as const, c })), { k: 'fold', c: 'pink' }, { k: 'fold', c: 'denim' }, { k: 'fold', c: 'red' }, { k: 'pouch', c: 'teal' }, { k: 'pouch', c: 'yellow' }, { k: 'shoe', c: 'brown' }];
+const DEMO: Piece[] = [...['white', 'teal', 'red', 'navy', 'grey', 'denim', 'sand', 'olive'].map(c => ({ k: 'roll' as const, c })), { k: 'fold', c: 'pink' }, { k: 'fold', c: 'denim' }, { k: 'fold', c: 'red' }, { k: 'fold', c: 'teal' }, { k: 'pouch', c: 'teal' }, { k: 'pouch', c: 'yellow' }, { k: 'shoe', c: 'brown' }];
 export const Logo = () => <div class="logo" role="img" aria-label="Help Me Pack" dangerouslySetInnerHTML={{ __html: LOGO }} />;
 export function Welcome() {
   const [msg, setMsg] = useState('');

@@ -11,7 +11,7 @@ function offline(): Plugin {
     name: 'offline', apply: 'build', configResolved(c) { dir = c.build.outDir; },
     closeBundle() {
       const walk = (d: string): string[] => readdirSync(d).flatMap(f => statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]);
-      const files = walk(dir).map(f => relative(dir, f)).filter(f => !/^(sw\.js|robots\.txt|404\.html|\.nojekyll)$|\.woff$/.test(f)).sort();
+      const files = walk(dir).map(f => relative(dir, f)).filter(f => !/^(sw\.js|robots\.txt|phone\.html|404\.html|\.nojekyll)$|\.woff$/.test(f)).sort();
       const v = createHash('sha256').update(files.map(f => readFileSync(join(dir, f)).toString('base64')).join('')).digest('hex').slice(0, 12);
       writeFileSync(join(dir, 'sw.js'), `const V='hmp-${v}',FILES=${JSON.stringify(['./', ...files])};
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
