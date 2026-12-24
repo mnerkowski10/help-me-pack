@@ -21,7 +21,7 @@ it('a family’s first trip, and a second one that learned from it', async () =>
     await tap(/Add (your first|a) stop/); await type('Town or city', n); await new Promise(r => setTimeout(r, 320)); await settle(); if (n === 'Faro') shot('place'); await tap(new RegExp('^ \\| ' + n)); await settle();
     expect(title()).toBe(n); for (const a of acts) await tap(new RegExp(a)); void less; shot('stop-' + n); await tap('Save ' + n);
   }
-  shot('route'); const st = () => get().trips[0].stops; expect(st().length).toBe(3); expect(st().every(s => s.usual)).toBe(true); expect(st().reduce((a, s) => a + s.nights, 0)).toBeLessThanOrEqual(9);
+  shot('route'); const st = () => get().trips[0].stops; expect(st().length).toBe(3); expect(st().every(s => s.usual)).toBe(true); expect(st().reduce((a, s) => a + s.nights, 0)).toBe(9); expect(st().map(s => s.nights)).toEqual([3, 3, 3]);
   await tap('Next'); expect(title()).toBe('How should we pack?'); if (has('Laundry on the trip')) await tap('Laundry on the trip'); shot('style');
   await tap('Make our lists'); expect(title()).toBe('What does Nora always bring?'); await tap(/Makeup/); shot('always'); await tap('Next, Theo'); await tap(/pillow/i); await phoneBack(); expect(title()).toBe('What does Nora always bring?'); await tap('Next, Theo', 'Next, June', 'Next, Otis'); shot('always-kid'); await tap('Make our lists');
   expect(location.hash).toMatch(/lists$/); shot('lists'); expect(row(trip(), 'Nora', 'makeup')).toBeTruthy(); expect(row(trip(), 'Theo', 'pillow')).toBeTruthy(); expect(has(/From your past trips/)).toBe(false);

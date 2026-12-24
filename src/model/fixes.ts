@@ -1,6 +1,6 @@
 // Ways to make a bag close. Every fix is a real change to the lists or the bag, and its effect is measured, not assumed.
 import type { Bag, Fix, Item, Patch, Person, State, Trip } from './types';
-import { BAGS, KINDS, bareName } from './catalog';
+import { BAGS, KINDS, bareName, tileName } from './catalog';
 import { bad, bagFit as rawFit, bagOf, knowing, liters, type Fit, type Know } from './fit';
 import { newId, own, people as tripPeople } from './trip';
 import { outfits, suggest } from './list';
@@ -67,7 +67,7 @@ export function options(s: State, t: Trip, bag: Bag, homeCC?: string): Option[] 
     const big = inBag.map(i => ({ i, l: i.qty * liters(i, of(i)) })).filter(x => x.l <= target.room && !['toothbrush', 'washbag', 'diapers'].includes(x.i.kind)).sort((a, b) => b.l - a.l);
     const enough = [...big].reverse().find(x => x.l >= before.out);
     for (const x of [enough, big[0]].filter((x, i, a) => x && a.indexOf(x) === i) as typeof big)
-      push({ art: art(x.i), color: color(x.i), title: `Move the ${name(x.i)} to ${label}`, done: `${cap(name(x.i))} moved to ${label}`, patches: [setP(x.i, { bagId: target.bag.id, packed: false })] });
+      push({ art: art(x.i), color: color(x.i), title: `Move the ${x.i.qty > 1 && !x.i.custom ? tileName(x.i.kind).toLowerCase().replace(/^t-shirt/, 'T-shirt') : name(x.i)} to ${label}`, done: `${cap(name(x.i))} moved to ${label}`, patches: [setP(x.i, { bagId: target.bag.id, packed: false })] });
   }
   // take one fewer
   for (const i of inBag) if (i.qty >= 2 && ['sweater', 'jeans', 'pants', 'tee', 'longtee', 'pj', 'shorts'].includes(i.kind)) {

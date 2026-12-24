@@ -40,7 +40,8 @@ export function wants(t: Trip, p: Person, home: Place | undefined, homeCC: strin
   const coldest = [...L].sort((a, b) => a.lo - b.lo)[0], warmest = [...L].sort((a, b) => b.hi - a.hi)[0], coolest = [...L].sort((a, b) => a.hi - b.hi)[0];
   const wash = t.laundry && days > 4 ? r('soap', `You’ll do laundry halfway`) : r('tee', `${days} days, and you wear one outfit to travel`, 'teal');
 
-  const beach = some(l => does(l, 'beach', 'swim')), snow = some(l => does(l, 'snow')), hike = some(l => does(l, 'hike', 'camp')), boat = some(l => does(l, 'boat'));
+  const beach = some(l => does(l, 'swim') || (does(l, 'beach') && l.hi >= 60)), // nobody swims off a beach at 50°
+     snow = some(l => does(l, 'snow')), hike = some(l => does(l, 'hike', 'camp')), boat = some(l => does(l, 'boat'));
   const dinner = some(l => does(l, 'dinner')), event = some(l => does(l, 'event')), work = some(l => does(l, 'work')), run = some(l => does(l, 'run'));
 
   // ---- tops
@@ -180,9 +181,9 @@ export const suggest = (s: State, t: Trip, homeCC?: string): Item[] => plan(s, t
 /** Everything the lists depend on. If this changes, the lists may be out of date. */
 export function fingerprint(s: State, t: Trip): string {
   return JSON.stringify([t.start, t.end, t.mode, t.overnight, t.laundry, t.people, t.styles, s.home?.cc,
-    tripPeople(s, t).map(p => [p.age, p.cut, p.pins]),
+    tripPeople(s, t).map(p => [p.age, p.cut]),
     legs(t).map(l => [l.stop.place.name, l.stop.place.cc, l.nights, [...l.stop.activities].sort(), Math.round(l.hi / 2), Math.round(l.lo / 2), Math.round(l.rain * 5), l.known]),
-    [s.trips.filter(x => x.id !== t.id && x.finished && x.finished > t.made).map(x => [x.id, x.finished]), tripPeople(s, t).map(p => p.forget)]]);
+    [s.trips.filter(x => x.id !== t.id && x.finished && x.finished > t.made).map(x => [x.id, x.finished]), tripPeople(s, t).map(p => [p.forget, p.pins])]]);
 }
 /** True when only what we learned moved, not the plan or the weather. */
 export function onlyLearned(s: State, t: Trip): boolean {

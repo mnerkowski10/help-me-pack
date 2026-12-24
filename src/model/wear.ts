@@ -14,6 +14,7 @@ const LOCAL: Record<string, Tip[]> = {
 export function tips(stop: Stop, w: Wx, u: Units): { local: boolean; list: Tip[] } {
   const local = LOCAL[`${stop.place.cc}:${stop.place.name.toLowerCase()}`];
   const hi = toF(w.hi), lo = toF(w.lo), H = deg(w.hi, u), N = deg(w.lo, u), out: Tip[] = [];
+  const fits = (local || []).filter(x => (x.art !== 'swimsuit' || hi >= 64) && (x.art !== 'jeans' || hi < 84));
   const has = (...a: Activity[]) => stop.activities.some(x => a.includes(x));
   if (hi >= 85) out.push({ art: 'tee', color: 'teal', text: `It’s hot, near ${H}. Loose, light clothes and a hat for the sun.` });
   else if (hi >= 72) out.push({ art: 'tee', color: 'teal', text: lo < 60 ? `Short sleeves by day at ${H}, and a layer once it drops to ${N}.` : `Short sleeves all day. It stays above ${N} at night.` });
@@ -23,10 +24,10 @@ export function tips(stop: Stop, w: Wx, u: Units): { local: boolean; list: Tip[]
   if (w.snow >= 0.25 || has('snow')) out.push({ art: 'boot', color: 'brown', text: 'Snow is likely. Boots and socks you can swap when they get wet.' });
   else if (w.rain >= 0.25) out.push({ art: 'jacket', color: 'yellow', text: 'Keep a rain jacket in your day bag, and wear shoes that can get wet.' });
   else if (w.wind >= 35) out.push({ art: 'jacket', color: 'yellow', text: 'It’s windy. A jacket helps more than a second sweater.' });
-  if (has('beach', 'swim') && hi < 68) out.push({ art: 'sweater', color: 'pink', text: 'Bring a warm layer to the water. It feels colder when you’re wet.' });
+  if (has(...(hi < 60 ? ['swim'] : ['beach', 'swim']) as Activity[]) && hi < 68) out.push({ art: 'sweater', color: 'pink', text: 'Bring a warm layer to the water. It feels colder when you’re wet.' });
   if (has('hike')) out.push({ art: 'socks', color: 'grey', text: 'Wear your boots at home for a few days first, so they don’t rub.' });
-  if (!local) return { local: false, list: out.slice(0, 3) };
-  return { local: true, list: [...local, ...out].slice(0, 3) };
+  if (!fits.length) return { local: false, list: out.slice(0, 3) };
+  return { local: true, list: [...fits, ...out].slice(0, 3) };
 }
 
 export type Outfit = { name: string; items: Item[] };
@@ -36,11 +37,11 @@ export function outfitsFor(t: Trip, pid: string, stop: Stop, w: Wx): Outfit[] {
   const hi = toF(w.hi), lo = toF(w.lo), mine = t.items.filter(i => i.pid === pid && i.qty > 0 && !i.removed);
   const pick = (...kinds: string[]) => { for (const k of kinds) { const i = mine.find(x => x.kind === k); if (i) return i; } };
   const top = hi >= 66 ? pick('tee', 'longtee') : pick('longtee', 'tee'), low = hi >= 74 ? pick('shorts', 'pants', 'jeans') : pick('jeans', 'pants', 'shorts');
-  const layer = hi < 48 ? pick('coat', 'jacket') : hi < 72 || lo < 58 ? pick('sweater', 'jacket') : undefined;
+  const layer = hi < 50 || lo < 36 ? pick('coat', 'jacket') : hi < 72 || lo < 58 ? pick('sweater', 'jacket') : undefined;
   const wet = w.rain >= 0.3 ? pick('jacket', 'coat') : undefined, walk = pick('sneaker', 'boot');
   const set = (...a: (Item | undefined)[]) => a.filter((x, i, l) => x && l.indexOf(x) === i).slice(0, 4) as Item[];
   const by: Record<Activity, () => Item[]> = {
-    beach: () => set(pick('swimsuit', 'trunks'), hi >= 64 ? pick('tee') || top : pick('sweater') || top, pick('shorts') || low, pick('sandals') || walk),
+    beach: () => hi < 60 ? set(top, low, layer, walk) : set(pick('swimsuit', 'trunks'), hi >= 64 ? pick('tee') || top : pick('sweater') || top, pick('shorts') || low, pick('sandals') || walk),
     swim: () => set(pick('swimsuit', 'trunks'), top, pick('shorts') || low, pick('sandals') || walk),
     boat: () => set(top, low, pick('jacket') || layer, walk),
     hike: () => set(pick('tee', 'longtee'), hi >= 74 ? pick('shorts') || low : pick('pants', 'jeans'), pick('jacket') || layer, pick('boot') || walk),
@@ -54,7 +55,7 @@ export function outfitsFor(t: Trip, pid: string, stop: Stop, w: Wx): Outfit[] {
     event: () => set(...(pick('dress') ? [pick('dress')] : [pick('shirt') || top, pick('pants') || low]), hi < 60 ? layer : undefined, pick('dressshoe') || walk)
   };
   const out: Outfit[] = stop.activities.map(a => ({ name: activityName(a), items: by[a]() }));
-  if (!stop.activities.some(a => a === 'dinner' || a === 'event') || out.length < 2) out.push({ name: stop.activities.length ? 'Evenings' : 'Every day', items: set(lo < 66 ? pick('longtee') || top : top, pick('jeans', 'pants') || low, lo < 62 ? pick('sweater') || layer : undefined, walk) });
+  if (!stop.activities.some(a => a === 'dinner' || a === 'event') || out.length < 2) out.push({ name: stop.activities.length ? 'Evenings' : 'Every day', items: set(lo < 66 ? pick('longtee') || top : top, pick('jeans', 'pants') || low, lo < 42 ? pick('coat', 'jacket', 'sweater') : lo < 62 ? pick('sweater') || layer : undefined, walk) });
   return out.filter(o => o.items.length > 0);
 }
 export { TOP };

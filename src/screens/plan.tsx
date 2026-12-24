@@ -100,7 +100,7 @@ export function When({ t }: { t: Trip }) {
     <Calendar t={t} />
     {ok && <Card cls="mt12"><Line pic={<Icon n={t.mode === 'plane' ? 'plane' : 'bag'} />} title="Leave home" sub={withDay(t.start!)} end={<Time k="leaveTime" label="Time you leave home" />} />
       <Line pic={<Icon n="home" />} title="Back home" sub={withDay(t.end!)} end={<Time k="backTime" label="Time you’re back" />} />
-      <Line pic={<Bell on={false} />} title="Reminder" sub={t.reminder === 'none' ? 'Off' : 'To check the important things'} to={`${base}/remind`} end={<span class="chip"><span>{NAMES.find(x => x[0] === t.reminder)![1].replace('The ', '').replace(/^./, c => c.toUpperCase())}</span></span>} label="Change the reminder" /></Card>}
+      <Line pic={<Bell on={false} />} title="Reminder" sub={t.reminder === 'none' ? 'Off' : 'For the important things'} to={`${base}/remind`} end={<span class="chip"><span>{NAMES.find(x => x[0] === t.reminder)![1].replace('The ', '').replace(/^./, c => c.toUpperCase())}</span></span>} label="Change the reminder" /></Card>}
   </Screen>;
 }
 
@@ -164,6 +164,8 @@ export function PlacePick({ t, r }: { t: Trip; r: Route }) {
 }
 /** A new stop with no open nights takes one from the longest stop. */
 function fitNew(t: Trip): Stop[] {
+  const n = nightsToPlan(t);
+  if (!t.nightsSet && n >= t.stops.length) { const each = Math.floor(n / t.stops.length), more = n % t.stops.length; return t.stops.map((s, i) => ({ ...s, nights: each + (i < more ? 1 : 0) })); }
   const over = nightsPlanned(t) - nightsToPlan(t);
   if (over <= 0) return t.stops;
   const st = t.stops.map(s => ({ ...s })), big = st.slice(0, -1).sort((a, b) => b.nights - a.nights)[0];
@@ -185,12 +187,15 @@ export function StopPage({ t, sid }: { t: Trip; sid: string }) {
   const i = t.stops.indexOf(stop), d = stopDates(t, stop), w = stopWx(stop, d?.days), st = wxStatus(t.id, sid), sc = sceneOf(stop), left = nightsLeft(t);
   const upd = (f: (x: Stop) => Stop) => setTrip(t.id, x => ({ ...x, stops: x.stops.map(y => y.id === sid ? f(y) : y) }));
   const move = (by: number) => setTrip(t.id, x => { const a = [...x.stops]; a.splice(i, 1); a.splice(i + by, 0, stop); return { ...x, stops: a }; });
+  /** With every night planned, one more here comes off the longest other stop. */
+  const giver = (x: Trip) => x.stops.filter(y => y.id !== sid && y.nights > 1).sort((a, b) => b.nights - a.nights)[0];
+  const nights = (by: number) => setTrip(t.id, x => { const from = by > 0 && nightsLeft(x) <= 0 ? giver(x) : undefined; if (by > 0 && nightsLeft(x) <= 0 && !from) return x; return { ...x, nightsSet: true, stops: x.stops.map(y => y.id === sid ? { ...y, nights: Math.max(0, y.nights + by) } : y.id === from?.id ? { ...y, nights: y.nights - 1 } : y) }; });
   const noMap = stop.place.lat === undefined;
   return <Screen foot={<Main onClick={() => back(base + '/route')}>Save {stop.place.name.length > 16 ? 'this stop' : stop.place.name}</Main>}>
     <BackTo to={base + '/route'} label="Your route" /><div class="scene"><svg viewBox="0 18 342 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true" dangerouslySetInnerHTML={{ __html: sc.inner }} /></div>
     <div class="stophead"><div><H1>{stop.place.name}</H1><p class="lead sm">{d ? (stop.nights ? range(d.from, d.to) : `${short(d.from)}, just the day`) : ''}</p></div>
-      {t.stops.length > 1 || t.overnight ? <div class="nights"><Round n="minus" label="One night less" disabled={stop.nights <= 0} onClick={() => upd(x => ({ ...x, nights: x.nights - 1 }))} /><b aria-live="polite">{stop.nights} night{stop.nights === 1 ? '' : 's'}</b><Round n="plus" label="One night more" disabled={left <= 0} onClick={() => upd(x => ({ ...x, nights: x.nights + 1 }))} /></div> : <b class="fixed">{stop.nights} night{stop.nights === 1 ? '' : 's'}</b>}</div>
-    {w && !(noMap || stop.usual?.from === 'you') ? <Card cls="mt12"><Line pic={<Art n={usualArt({ ...w, years: 0, from: 'history' })} size={36} />} title="Weather and what to wear" sub={`${w.real ? 'Forecast' : 'Usually'} ${deg(w.hi, s.units)} by day, ${deg(w.lo, s.units)} at night`} end={<Go />} to={`${base}/wear/${sid}?plan=1`} /></Card>
+      {t.stops.length > 1 || t.overnight ? <div class="nights"><Round n="minus" label="One night less" disabled={stop.nights <= 0} onClick={() => nights(-1)} /><b aria-live="polite">{stop.nights} night{stop.nights === 1 ? '' : 's'}</b><Round n="plus" label="One night more" disabled={left <= 0 && !giver(t)} onClick={() => nights(1)} /></div> : <b class="fixed">{stop.nights} night{stop.nights === 1 ? '' : 's'}</b>}</div>
+    {w && !(noMap || stop.usual?.from === 'you') ? <Card cls="mt12"><Line pic={<Art n={usualArt({ ...w, years: 0, from: 'history' })} size={36} />} title="What to wear there" sub={`${w.real ? 'Forecast' : 'Usually'} ${deg(w.hi, s.units)} by day, ${deg(w.lo, s.units)} at night`} end={<Go />} to={`${base}/wear/${sid}?plan=1`} /></Card>
       : st === 'loading' ? <Card cls="mt12"><Line pic={<Art n="partsun" size={36} />} title="Checking the weather" sub="From the last 10 years" /></Card>
       : <><H2>{noMap ? 'What’s the weather like then?' : 'We couldn’t get the weather'}</H2>{!noMap && <Lead cls="sm mb8">Pick it yourself, or <button type="button" class="tap inline" onClick={() => void refresh(t.id, true)}>try again</button>.</Lead>}<WxByHand t={t} stop={stop} /></>}
     <H2>What will you do there?</H2>

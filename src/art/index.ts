@@ -128,7 +128,7 @@ export type Piece = { k: 'roll' | 'fold' | 'pouch' | 'sock' | 'shoe'; c: string;
 type Placed = Piece & { x: number; y: number; w: number; h: number };
 export function pieceArt(p: Placed): string {
   const { k, x, y, w, h, c, ghost } = p, [a, b] = ((D as any)[c] || (D as any).white) as P2, r = Math.min(w, h) / 2;
-  if (ghost) return `<rect x="${x + 1}" y="${y + 1}" width="${Math.max(2, w - 2)}" height="${h - 2}" rx="${k === 'roll' ? Math.min(r, 13) : Math.min(r, 9)}" fill="#fff" fill-opacity=".6" stroke="#4B625D" stroke-width="2" stroke-dasharray="5 5"/>`;
+  if (ghost) return `<g opacity=".36">${pieceArt({ ...p, ghost: false })}</g>`; // still to pack: faint, but in its place
   if (k === 'roll') {
     const rr = Math.min(r, 13);
     if (h > w) return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rr}" fill="${a}"/><path d="M${x + w * 0.7} ${y + rr}V${y + h - rr}" stroke="${b}" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="${x + w / 2}" cy="${y + h - 8}" rx="${Math.max(3, w / 2 - 3)}" ry="5.5" fill="${b}"/>` + (w > 18 ? `<path d="M${x + w / 2 - 5} ${y + h - 8}a5 2.5 0 0 1 10 0a3 1.5 0 0 1-6 0" fill="none" stroke="${a}" stroke-width="1.8"/>` : '');
@@ -156,7 +156,7 @@ export function layoutSide(pieces: Piece[], b: Box): Placed[] {
   rows.forEach((r, i) => {
     const k = r[0].k, h = TALL_[k] * z;
     if (i === rows.length - 1 && k === 'shoe') y = b.y + b.h - h; // by the wheels, whatever else is in there
-    const w = Math.min(WIDE[k] * 1.25, (b.w - gap * (r.length - 1)) / r.length), used = w * r.length + gap * (r.length - 1);
+    const w = Math.min(WIDE[k] * Math.max(0.6, k === 'shoe' ? z * 0.95 : 1.25), (b.w - gap * (r.length - 1)) / r.length), used = w * r.length + gap * (r.length - 1);
     let x = b.x + (k === 'roll' || k === 'fold' ? 0 : (b.w - used) / 2);
     for (const p of r) { const d = k === 'sock' ? Math.min(w, h) : w; out.push({ ...p, x: x + (w - d) / 2, y: y + (h - (k === 'sock' ? d : h)) / 2, w: d, h: k === 'sock' ? d : h }); x += w + gap; }
     y += h + gap;

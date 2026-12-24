@@ -22,7 +22,7 @@ describe('catalog', () => {
   it('has a volume, a picture and names for everything', () => {
     for (const [k, v] of Object.entries(KINDS)) {
       expect(liters({ kind: k }), k).toBeGreaterThan(0); expect(hasArt(v.art), v.art).toBe(true);
-      expect(itemName(k, 1)).toMatch(/^[1A-Z]/); expect(itemName(k, 2)).toMatch(/^2 /);
+      expect(itemName(k, 1)).toMatch(/^[1A-Z]/); expect(itemName(k, 2)).toMatch(k === 'medicine' ? /^Medicine/ : /^2 /);
     }
   });
   it('guesses only sizes that can be picked', () => {
@@ -145,7 +145,7 @@ function live1(hist: Past[]): State {
     const t0 = plan1(h.id, h.start, h.days ?? 5, h.hi, h.lo, h.acts, h.people); s = { ...s, trips: [...s.trips, t0] };
     let t = makeLists(s, t0);
     for (const [id, q] of Object.entries(h.edit || {})) { const [pid, kind] = id.split(':'), i = get(t, id); t = { ...t, items: i ? t.items.map(x => x.id === id ? { ...x, qty: q || x.qty, removed: q === 0 } : x) : q ? [...t.items, { id, pid, kind, qty: q, base: 0, rec: 0, where: 'bag', packed: false, reasons: [] }] : t.items }; }
-    for (const [name, pid] of Object.entries(h.own || {})) if (!get(t, `${pid}:c:${name.toLowerCase()}`)) t = { ...t, items: [...t.items, { id: `${pid}:c${h.id}${name}`, pid, kind: 'custom', name, custom: { size: 'medium', group: 'Extras' }, qty: 1, base: 1, rec: 0, where: 'bag', packed: false, reasons: [] }] };
+    for (const [name, pid] of Object.entries(h.own || {})) if (!get(t, `${pid}:c:${name.toLowerCase()}`)) t = { ...t, items: [...t.items, { id: `${pid}:c${h.id}${name}`, pid, kind: 'custom', name, custom: { size: 'medium', group: 'Extras' }, qty: 1, base: 0, rec: 0, where: 'bag', packed: false, reasons: [] }] };
     t = { ...t, status: 'done', finished: Date.parse(t.end!), missed: h.missed, reviewed: h.review === false ? [] : t.people, items: t.items.map(i => ({ ...i, packed: true, unworn: Math.min(i.qty, h.unworn?.[i.id] || 0) })) };
     s = { ...s, trips: s.trips.map(x => x.id === t.id ? t : x) };
   }

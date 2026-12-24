@@ -91,6 +91,6 @@ export function Field({ label, value, onInput, max = 40, width, hint, auto, mode
 }
 export const Seg = ({ opts, value, onPick, label }: { opts: [string, string][]; value?: string; onPick: (v: string) => void; label: string }) =>
   <div class="seg" role="radiogroup" aria-label={label}>{opts.map(([v, l]) => <button type="button" class={`tap ${v === value ? 'on' : ''}`} role="radio" aria-checked={v === value} onClick={() => onPick(v)}><span>{l}</span></button>)}</div>;
-export const Empty = ({ children, title }: Kids & { title: string }) => <div class="empty"><Case look={{ type: 'carryon', colors: ['yellow'], fill: 0 }} h={120} dark /><h2>{title}</h2><p>{children}</p></div>;
-export const NotFound = () => <Screen foot={<Main to="/trips" replace>See my trips</Main>}><div class="top" /><Empty title="This page is gone">The trip or person it belonged to isn’t here any more.</Empty></Screen>;
+export const Empty = ({ children, title, page }: Kids & { title: string; page?: boolean }) => <div class="empty"><Case look={{ type: 'carryon', colors: ['yellow'], fill: 0 }} h={120} dark />{page ? <h1 tabIndex={-1} class="s28">{title}</h1> : <h2>{title}</h2>}<p>{children}</p></div>;
+export const NotFound = () => <Screen foot={<Main to="/trips" replace>See my trips</Main>}><div class="top" /><Empty page title="This page is gone">The trip or person it belonged to isn’t here any more.</Empty></Screen>;
 export type TP = { t: Trip };

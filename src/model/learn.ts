@@ -41,7 +41,7 @@ export function seen(s: State, pid: string, key: string, skip?: string, now = to
     // We left it out and nobody asked for it back: that was right.
     if (!i && left && over) return [{ trip: t, key, rec: left.rec, packed: 0, worn: 0, want: missed ? 1 : 0, by: 'rules', off: false, missed, sure: checked ? 1 : 0.7, checked }];
     if (!i) return missed ? [{ trip: t, key, rec: 0, packed: 0, worn: 0, want: 1, by: 'hand', off: false, missed, sure: 1, checked }] : [];
-    const packed = i.removed ? 0 : i.qty, worn = checked ? Math.max(0, packed - (i.unworn || 0)) : packed, changed = packed !== i.base || (i.rec === 0 && packed > 0);
+    const packed = i.removed ? 0 : i.qty, worn = checked ? Math.max(0, packed - (i.unworn || 0)) : packed, changed = packed !== i.base;
     // A trip that hasn't happened yet only teaches us through changes made by hand.
     if (!over && !changed) return [];
     return [{ trip: t, key, rec: i.rec, packed, worn, want: worn + (missed ? 1 : 0), by: changed ? 'hand' : 'rules', off: packed === 0 && i.base > 0, missed, sure: checked || packed === 0 ? 1 : over ? 0.7 : 0.6, checked }];
@@ -117,7 +117,7 @@ export function usuals(s: State, p: Person, now?: string): Usual[] {
   for (const t of T) for (const m of t.missed || []) if (m.pid === p.id && !keys.has(m.key)) keys.set(m.key, undefined);
   for (const k of Object.keys(p.pins || {})) if (!keys.has(k)) keys.set(k, undefined);
   const out = [...keys].map(([key, i]) => {
-    const h = seen(s, p.id, key, undefined, now), had = h.filter(x => x.packed > 0), rec = i?.rec ?? 0, l = ctx ? learned(s, p, key, rec, ctx, undefined, now) : undefined;
+    const h = seen(s, p.id, key, undefined, now).filter(x => T.includes(x.trip)), had = h.filter(x => x.packed > 0), rec = i?.rec ?? 0, l = ctx ? learned(s, p, key, rec, ctx, undefined, now) : undefined;
     return { key, name: i?.name || T.flatMap(t => t.missed || []).find(m => m.key === key)?.name, packed: had.length ? Math.max(1, avg(had, x => x.packed)) : 0, worn: had.length ? avg(had, x => x.worn) : 0, next: p.pins?.[key] === 'never' ? 0 : l ? l.qty : p.pins?.[key] === 'always' ? 1 : 0, trips: h.length, said: l?.reason?.text, pin: p.pins?.[key] };
   });
   const order = Object.keys(KINDS);

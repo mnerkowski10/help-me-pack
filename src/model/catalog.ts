@@ -49,7 +49,7 @@ export const KINDS: Record<string, Kind> = {
   hairdryer: k('hair dryer', 'hair dryers', 'hairdryer', 'red', 'Bathroom', { piece: 'pouch' }),
   passport: k('passport', 'passports', 'passport', 'navy', 'Day bag', { important: true, last: true }),
   idcard: k('photo ID', 'photo IDs', 'idcard', undefined, 'Day bag', { important: true, last: true }),
-  medicine: k('medicine, if you take any', 'medicines', 'pills', undefined, 'Day bag', { important: true, private: true }),
+  medicine: k('medicine, if you take any', 'medicines', 'pills', undefined, 'Day bag', { important: true, private: true, tile: 'Medicine' }),
   charger: k('phone charger', 'phone chargers', 'charger', 'white', 'Day bag', { last: true }),
   adapter: k('plug adapter', 'plug adapters', 'adapter', 'white', 'Day bag'),
   headphones: k('pair of headphones', 'pairs of headphones', 'headphones', 'black', 'Day bag'),
@@ -87,6 +87,7 @@ export const GROUP_ART: Record<Group, [string, string?]> = {
 export function itemName(kind: string, qty: number, custom?: string): string {
   if (custom) return qty > 1 ? `${qty} × ${custom}` : custom;
   const x = KINDS[kind];
+  if (kind === 'medicine') return qty > 1 ? 'Medicine' : cap(x.one);
   if (NO_NUMBER.has(kind) && qty === 1) return cap(plain(kind));
   return `${qty} ${qty === 1 ? x.one : x.many}`;
 }

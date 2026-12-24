@@ -48,6 +48,7 @@ export type Trip = {
   listed?: string; // fingerprint of the plan the lists were made from
   copied?: boolean; // started from a list someone sent, so we don't second-guess it
   homeward?: boolean;
+  nightsSet?: boolean; // someone picked the nights by hand, so we stop sharing them out
   closed?: Record<string, { share: number; how: 'room' | 'just' | 'no' }>; // how each bag closed, by bag id
   dropped?: { pid: string; key: string; rec: number }[]; // left out because of past trips
   missed?: { pid: string; key: string; name?: string }[]; // wished for, but left at home
