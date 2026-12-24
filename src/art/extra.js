@@ -1,0 +1,5 @@
+// @ts-nocheck
+export const ART = {
+  moon:`<path d="M40 8a25 25 0 1 0 16 36A21 21 0 0 1 40 8z" fill="#8FA3D6"/><circle cx="50" cy="17" r="2.500" fill="#8FA3D6"/><circle cx="57" cy="28" r="2" fill="#8FA3D6"/>`,
+  pills:`<rect x="16" y="6" width="32" height="12" rx="4" fill="#fff" stroke="#7F938D" stroke-width="2.500"/><path d="M18 18h28v34a6 6 0 0 1-6 6H24a6 6 0 0 1-6-6z" fill="#F08A3C"/><rect x="18" y="27" width="28" height="19" fill="#fff"/><path d="M32 30.500v12M26 36.500h12" stroke="#E8604C" stroke-width="4"/>`,
+  teddy:`<circle cx="18" cy="15" r="8" fill="#A8714A"/><circle cx="46" cy="15" r="8" fill="#A8714A"/><circle cx="18" cy="15" r="3.500" fill="#E3C99B"/><circle cx="46" cy="15" r="3.500" fill="#E3C99B"/><path d="M18 58c-6 0-8-8-3-11 1-9 33-9 34 0 5 3 3 11-3 11z" fill="#A8714A"/><ellipse cx="32" cy="50" rx="9" ry="8" fill="#E3C99B"/><circle cx="32" cy="24" r="17" fill="#B9825A"/><ellipse cx="32" cy="30" rx="8" ry="6" fill="#E3C99B"/><circle cx="25" cy="21" r="2.300" fill="#0A2E2A"/><circle cx="39" cy="21" r="2.300" fill="#0A2E2A"/><path d="M29.500 28h5L32 31z" fill="#0A2E2A"/>` };

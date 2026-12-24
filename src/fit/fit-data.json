@@ -1,0 +1,1961 @@
+{
+ "version": 1,
+ "made": "2026-12-24",
+ "units": "liters",
+ "reference": "Adult M, unisex cut. Numbers are for one item packed the usual way, with the other clothes pressing on it.",
+ "sizes": [
+  "2T",
+  "3T",
+  "4T",
+  "5",
+  "6",
+  "7",
+  "8",
+  "10",
+  "12",
+  "14",
+  "16",
+  "XS",
+  "S",
+  "M",
+  "L",
+  "XL",
+  "2XL",
+  "3XL"
+ ],
+ "sizeSteps": {
+  "tops": {
+   "5": 0.48,
+   "6": 0.48,
+   "7": 0.54,
+   "8": 0.56,
+   "10": 0.68,
+   "12": 0.68,
+   "14": 0.78,
+   "16": 0.78,
+   "2T": 0.33,
+   "3T": 0.38,
+   "4T": 0.43,
+   "XS": 0.78,
+   "S": 0.86,
+   "M": 1,
+   "L": 1.14,
+   "XL": 1.29,
+   "2XL": 1.45,
+   "3XL": 1.62
+  },
+  "bottoms": {
+   "5": 0.37,
+   "6": 0.4,
+   "7": 0.45,
+   "8": 0.49,
+   "10": 0.54,
+   "12": 0.59,
+   "14": 0.66,
+   "16": 0.73,
+   "2T": 0.28,
+   "3T": 0.3,
+   "4T": 0.33,
+   "XS": 0.8,
+   "S": 0.87,
+   "M": 1,
+   "L": 1.13,
+   "XL": 1.27,
+   "2XL": 1.4,
+   "3XL": 1.52
+  },
+  "small": {
+   "5": 0.66,
+   "6": 0.66,
+   "7": 0.7,
+   "8": 0.71,
+   "10": 0.79,
+   "12": 0.79,
+   "14": 0.86,
+   "16": 0.86,
+   "2T": 0.56,
+   "3T": 0.6,
+   "4T": 0.63,
+   "XS": 0.86,
+   "S": 0.91,
+   "M": 1,
+   "L": 1.09,
+   "XL": 1.19,
+   "2XL": 1.29,
+   "3XL": 1.4
+  }
+ },
+ "womensCut": {
+  "factor": 0.85,
+  "applies": [
+   "tops",
+   "layers",
+   "dress",
+   "sleep",
+   "coats"
+  ],
+  "use": "Only if the person says their tops are women cut. Leave at 1 when unknown.",
+  "basis": "measured",
+  "sources": [
+   "lat"
+  ]
+ },
+ "items": {
+  "tshirt": {
+   "name": "T-shirt",
+   "group": "tops",
+   "body": "soft",
+   "method": "roll",
+   "step": "tops",
+   "basis": "measured",
+   "plusMinus": 0.15,
+   "why": "Shipping cases of 72 give 0.76 L across XS to XL. Seven rolled in a 5.5 L cube gives 0.78 L.",
+   "sources": [
+    "lat",
+    "target",
+    "ula"
+   ],
+   "liters": {
+    "5": 0.38,
+    "6": 0.38,
+    "7": 0.43,
+    "8": 0.45,
+    "10": 0.54,
+    "12": 0.54,
+    "14": 0.62,
+    "16": 0.62,
+    "2T": 0.26,
+    "3T": 0.3,
+    "4T": 0.34,
+    "XS": 0.62,
+    "S": 0.69,
+    "M": 0.8,
+    "L": 0.91,
+    "XL": 1.03,
+    "2XL": 1.16,
+    "3XL": 1.3
+   }
+  },
+  "tank": {
+   "name": "Tank top",
+   "group": "tops",
+   "body": "soft",
+   "method": "roll",
+   "step": "tops",
+   "basis": "calculated",
+   "plusMinus": 0.25,
+   "why": "T-shirt less the sleeves and some width.",
+   "sources": [
+    "lat"
+   ],
+   "liters": {
+    "5": 0.26,
+    "6": 0.26,
+    "7": 0.3,
+    "8": 0.31,
+    "10": 0.37,
+    "12": 0.37,
+    "14": 0.43,
+    "16": 0.43,
+    "2T": 0.18,
+    "3T": 0.21,
+    "4T": 0.24,
+    "XS": 0.43,
+    "S": 0.47,
+    "M": 0.55,
+    "L": 0.63,
+    "XL": 0.71,
+    "2XL": 0.8,
+    "3XL": 0.89
+   }
+  },
+  "longtee": {
+   "name": "Long-sleeve top",
+   "group": "tops",
+   "body": "soft",
+   "method": "roll",
+   "step": "tops",
+   "basis": "measured",
+   "plusMinus": 0.15,
+   "why": "Shipping cases of 36 give 1.15 L across S to 3XL, 1.0 L brought back to M.",
+   "sources": [
+    "lat"
+   ],
+   "liters": {
+    "5": 0.67,
+    "6": 0.67,
+    "7": 0.68,
+    "8": 0.69,
+    "10": 0.71,
+    "12": 0.71,
+    "14": 0.82,
+    "16": 0.82,
+    "2T": 0.52,
+    "3T": 0.57,
+    "4T": 0.62,
+    "XS": 0.82,
+    "S": 0.9,
+    "M": 1.05,
+    "L": 1.2,
+    "XL": 1.35,
+    "2XL": 1.52,
+    "3XL": 1.7
+   }
+  },
+  "polo": {
+   "name": "Polo shirt",
+   "group": "tops",
+   "body": "soft",
+   "method": "fold",
+   "step": "tops",
+   "basis": "calculated",
+   "plusMinus": 0.25,
+   "why": "Weight 180 to 230 g at the measured T-shirt density.",
+   "sources": [
+    "hit",
+    "lat"
+   ],
+   "liters": {
+    "5": 0.53,
+    "6": 0.53,
+    "7": 0.59,
+    "8": 0.62,
+    "10": 0.75,
+    "12": 0.75,
+    "14": 0.86,
+    "16": 0.86,
+    "2T": 0.36,
+    "3T": 0.42,
+    "4T": 0.47,
+    "XS": 0.86,
+    "S": 0.95,
+    "M": 1.1,
+    "L": 1.25,
+    "XL": 1.42,
+    "2XL": 1.6,
+    "3XL": 1.78
+   }
+  },
+  "dressshirt": {
+   "name": "Dress shirt or blouse",
+   "group": "tops",
+   "body": "soft",
+   "method": "fold",
+   "step": "tops",
+   "basis": "calculated",
+   "plusMinus": 0.2,
+   "why": "230 g at the measured cotton density. Checked against two cube loads with shirts.",
+   "sources": [
+    "lat",
+    "target",
+    "ula"
+   ],
+   "liters": {
+    "5": 0.62,
+    "6": 0.62,
+    "7": 0.7,
+    "8": 0.73,
+    "10": 0.88,
+    "12": 0.88,
+    "14": 1.01,
+    "16": 1.01,
+    "2T": 0.43,
+    "3T": 0.49,
+    "4T": 0.56,
+    "XS": 1.01,
+    "S": 1.12,
+    "M": 1.3,
+    "L": 1.48,
+    "XL": 1.68,
+    "2XL": 1.89,
+    "3XL": 2.11
+   }
+  },
+  "sweater": {
+   "name": "Sweater",
+   "group": "layers",
+   "body": "soft",
+   "method": "fold",
+   "step": "tops",
+   "basis": "calculated",
+   "plusMinus": 0.3,
+   "why": "Close to a sweatshirt (measured 2.8 to 3.3 L). A thin knit is about 1.6 L, a chunky one 4 L.",
+   "sources": [
+    "lat",
+    "polybag"
+   ],
+   "liters": {
+    "5": 1.34,
+    "6": 1.34,
+    "7": 1.51,
+    "8": 1.57,
+    "10": 1.9,
+    "12": 1.9,
+    "14": 2.18,
+    "16": 2.18,
+    "2T": 0.92,
+    "3T": 1.06,
+    "4T": 1.2,
+    "XS": 2.18,
+    "S": 2.41,
+    "M": 2.8,
+    "L": 3.19,
+    "XL": 3.61,
+    "2XL": 4.06,
+    "3XL": 4.54
+   }
+  },
+  "cardigan": {
+   "name": "Thin sweater or cardigan",
+   "group": "layers",
+   "body": "soft",
+   "method": "roll",
+   "step": "tops",
+   "basis": "calculated",
+   "plusMinus": 0.3,
+   "why": "280 g at the measured cotton density.",
+   "sources": [
+    "lat"
+   ],
+   "liters": {
+    "5": 0.77,
+    "6": 0.77,
+    "7": 0.86,
+    "8": 0.9,
+    "10": 1.09,
+    "12": 1.09,
+    "14": 1.25,
+    "16": 1.25,
+    "2T": 0.53,
+    "3T": 0.61,
+    "4T": 0.69,
+    "XS": 1.25,
+    "S": 1.38,
+    "M": 1.6,
+    "L": 1.82,
+    "XL": 2.06,
+    "2XL": 2.32,
+    "3XL": 2.59
+   }
+  },
+  "sweatshirt": {
+   "name": "Sweatshirt",
+   "group": "layers",
+   "body": "soft",
+   "method": "fold",
+   "step": "tops",
+   "basis": "measured",
+   "plusMinus": 0.2,
+   "why": "Shipping cases of 24 give 2.84 L for S to M and 3.32 L for L to XL.",
+   "sources": [
+    "lat"
+   ],
+   "liters": {
+    "5": 1.44,
+    "6": 1.44,
+    "7": 1.62,
+    "8": 1.68,
+    "10": 2.04,
+    "12": 2.04,
+    "14": 2.34,
+    "16": 2.34,
+    "2T": 0.99,
+    "3T": 1.14,
+    "4T": 1.29,
+    "XS": 2.34,
+    "S": 2.58,
+    "M": 3,
+    "L": 3.42,
+    "XL": 3.87,
+    "2XL": 4.35,
+    "3XL": 4.86
+   }
+  },
+  "hoodie": {
+   "name": "Hoodie",
+   "group": "layers",
+   "body": "soft",
+   "method": "fold",
+   "step": "tops",
+   "basis": "measured",
+   "plusMinus": 0.2,
+   "why": "Shipping cases of 24 give 3.27 L for S to M and 4.00 L for L to XL.",
+   "sources": [
+    "lat",
+    "hit"
+   ],
+   "liters": {
+    "5": 1.63,
+    "6": 1.63,
+    "7": 1.84,
+    "8": 1.9,
+    "10": 2.31,
+    "12": 2.31,
+    "14": 2.65,
+    "16": 2.65,
+    "2T": 1.12,
+    "3T": 1.29,
+    "4T": 1.46,
+    "XS": 2.65,
+    "S": 2.92,
+    "M": 3.4,
+    "L": 3.88,
+    "XL": 4.39,
+    "2XL": 4.93,
+    "3XL": 5.51
+   }
+  },
+  "fleece": {
+   "name": "Fleece jacket",
+   "group": "layers",
+   "body": "soft",
+   "method": "fold",
+   "step": "tops",
+   "basis": "calculated",
+   "plusMinus": 0.3,
+   "why": "Boxes of 12 give 5.8 to 6.9 L with loose packing; a 450 g fleece pressed by other clothes takes about two thirds.",
+   "sources": [
+    "hit",
+    "weights"
+   ],
+   "liters": {
+    "5": 1.82,
+    "6": 1.82,
+    "7": 2.05,
+    "8": 2.13,
+    "10": 2.58,
+    "12": 2.58,
+    "14": 2.96,
+    "16": 2.96,
+    "2T": 1.25,
+    "3T": 1.44,
+    "4T": 1.63,
+    "XS": 2.96,
+    "S": 3.27,
+    "M": 3.8,
+    "L": 4.33,
+    "XL": 4.9,
+    "2XL": 5.51,
+    "3XL": 6.16
+   }
+  },
+  "jeans": {
+   "name": "Jeans",
+   "group": "bottoms",
+   "body": "soft",
+   "method": "roll",
+   "step": "bottoms",
+   "basis": "calculated",
+   "plusMinus": 0.2,
+   "why": "680 g (waist 32 to 34) at 0.3 kg per liter, from folded pairs of known size and weight. Folded size gives 2.2 L.",
+   "sources": [
+    "parcel",
+    "frjeans",
+    "polybag"
+   ],
+   "liters": {
+    "5": 0.85,
+    "6": 0.92,
+    "7": 1.03,
+    "8": 1.13,
+    "10": 1.24,
+    "12": 1.36,
+    "14": 1.52,
+    "16": 1.68,
+    "2T": 0.64,
+    "3T": 0.69,
+    "4T": 0.76,
+    "XS": 1.84,
+    "S": 2,
+    "M": 2.3,
+    "L": 2.6,
+    "XL": 2.92,
+    "2XL": 3.22,
+    "3XL": 3.5
+   }
+  },
+  "pants": {
+   "name": "Linen or light pants",
+   "group": "bottoms",
+   "body": "soft",
+   "method": "roll",
+   "step": "bottoms",
+   "basis": "calculated",
+   "plusMinus": 0.2,
+   "why": "300 g woven cloth. Checked against three cube loads.",
+   "sources": [
+    "target",
+    "ula"
+   ],
+   "liters": {
+    "5": 0.52,
+    "6": 0.56,
+    "7": 0.63,
+    "8": 0.69,
+    "10": 0.76,
+    "12": 0.83,
+    "14": 0.92,
+    "16": 1.02,
+    "2T": 0.39,
+    "3T": 0.42,
+    "4T": 0.46,
+    "XS": 1.12,
+    "S": 1.22,
+    "M": 1.4,
+    "L": 1.58,
+    "XL": 1.78,
+    "2XL": 1.96,
+    "3XL": 2.13
+   }
+  },
+  "chinos": {
+   "name": "Chinos or dress pants",
+   "group": "bottoms",
+   "body": "soft",
+   "method": "fold",
+   "step": "bottoms",
+   "basis": "calculated",
+   "plusMinus": 0.25,
+   "why": "430 g at 0.25 kg per liter.",
+   "sources": [
+    "parcel",
+    "lat"
+   ],
+   "liters": {
+    "5": 0.63,
+    "6": 0.68,
+    "7": 0.77,
+    "8": 0.83,
+    "10": 0.92,
+    "12": 1,
+    "14": 1.12,
+    "16": 1.24,
+    "2T": 0.48,
+    "3T": 0.51,
+    "4T": 0.56,
+    "XS": 1.36,
+    "S": 1.48,
+    "M": 1.7,
+    "L": 1.92,
+    "XL": 2.16,
+    "2XL": 2.38,
+    "3XL": 2.58
+   }
+  },
+  "sweatpants": {
+   "name": "Sweatpants",
+   "group": "bottoms",
+   "body": "soft",
+   "method": "roll",
+   "step": "bottoms",
+   "basis": "calculated",
+   "plusMinus": 0.25,
+   "why": "Same cloth as the measured sweatshirt.",
+   "sources": [
+    "lat"
+   ],
+   "liters": {
+    "5": 1,
+    "6": 1.08,
+    "7": 1.22,
+    "8": 1.32,
+    "10": 1.46,
+    "12": 1.59,
+    "14": 1.78,
+    "16": 1.97,
+    "2T": 0.76,
+    "3T": 0.81,
+    "4T": 0.89,
+    "XS": 2.16,
+    "S": 2.35,
+    "M": 2.7,
+    "L": 3.05,
+    "XL": 3.43,
+    "2XL": 3.78,
+    "3XL": 4.1
+   }
+  },
+  "leggings": {
+   "name": "Leggings",
+   "group": "bottoms",
+   "body": "soft",
+   "method": "roll",
+   "step": "bottoms",
+   "basis": "calculated",
+   "plusMinus": 0.25,
+   "why": "190 g at the measured jersey density.",
+   "sources": [
+    "lat"
+   ],
+   "liters": {
+    "5": 0.37,
+    "6": 0.4,
+    "7": 0.45,
+    "8": 0.49,
+    "10": 0.54,
+    "12": 0.59,
+    "14": 0.66,
+    "16": 0.73,
+    "2T": 0.28,
+    "3T": 0.3,
+    "4T": 0.33,
+    "XS": 0.8,
+    "S": 0.87,
+    "M": 1,
+    "L": 1.13,
+    "XL": 1.27,
+    "2XL": 1.4,
+    "3XL": 1.52
+   }
+  },
+  "shorts": {
+   "name": "Shorts",
+   "group": "bottoms",
+   "body": "soft",
+   "method": "roll",
+   "step": "bottoms",
+   "basis": "calculated",
+   "plusMinus": 0.25,
+   "why": "230 g woven cloth. Checked against a cube load with two pairs.",
+   "sources": [
+    "ula"
+   ],
+   "liters": {
+    "5": 0.39,
+    "6": 0.42,
+    "7": 0.47,
+    "8": 0.51,
+    "10": 0.57,
+    "12": 0.62,
+    "14": 0.69,
+    "16": 0.77,
+    "2T": 0.29,
+    "3T": 0.32,
+    "4T": 0.35,
+    "XS": 0.84,
+    "S": 0.91,
+    "M": 1.05,
+    "L": 1.19,
+    "XL": 1.33,
+    "2XL": 1.47,
+    "3XL": 1.6
+   }
+  },
+  "skirt": {
+   "name": "Skirt",
+   "group": "bottoms",
+   "body": "soft",
+   "method": "roll",
+   "step": "bottoms",
+   "basis": "estimated",
+   "plusMinus": 0.4,
+   "why": "Between shorts and light pants.",
+   "sources": [],
+   "liters": {
+    "5": 0.33,
+    "6": 0.36,
+    "7": 0.41,
+    "8": 0.44,
+    "10": 0.49,
+    "12": 0.53,
+    "14": 0.59,
+    "16": 0.66,
+    "2T": 0.25,
+    "3T": 0.27,
+    "4T": 0.3,
+    "XS": 0.72,
+    "S": 0.78,
+    "M": 0.9,
+    "L": 1.02,
+    "XL": 1.14,
+    "2XL": 1.26,
+    "3XL": 1.37
+   }
+  },
+  "dress": {
+   "name": "Dress",
+   "group": "dress",
+   "body": "soft",
+   "method": "fold",
+   "step": "tops",
+   "basis": "calculated",
+   "plusMinus": 0.35,
+   "why": "250 g light dress at the measured jersey density. A lined or long one is nearer 2.5 L.",
+   "sources": [
+    "lat"
+   ],
+   "liters": {
+    "5": 0.67,
+    "6": 0.67,
+    "7": 0.76,
+    "8": 0.78,
+    "10": 0.95,
+    "12": 0.95,
+    "14": 1.09,
+    "16": 1.09,
+    "2T": 0.46,
+    "3T": 0.53,
+    "4T": 0.6,
+    "XS": 1.09,
+    "S": 1.2,
+    "M": 1.4,
+    "L": 1.6,
+    "XL": 1.81,
+    "2XL": 2.03,
+    "3XL": 2.27
+   }
+  },
+  "swimsuit": {
+   "name": "Swimsuit",
+   "group": "swim",
+   "body": "soft",
+   "method": "roll",
+   "step": "small",
+   "basis": "estimated",
+   "plusMinus": 0.4,
+   "why": "About half a T-shirt.",
+   "sources": [],
+   "liters": {
+    "5": 0.3,
+    "6": 0.3,
+    "7": 0.32,
+    "8": 0.32,
+    "10": 0.36,
+    "12": 0.36,
+    "14": 0.39,
+    "16": 0.39,
+    "2T": 0.25,
+    "3T": 0.27,
+    "4T": 0.28,
+    "XS": 0.39,
+    "S": 0.41,
+    "M": 0.45,
+    "L": 0.49,
+    "XL": 0.54,
+    "2XL": 0.58,
+    "3XL": 0.63
+   }
+  },
+  "swimtrunks": {
+   "name": "Swim trunks",
+   "group": "swim",
+   "body": "soft",
+   "method": "roll",
+   "step": "bottoms",
+   "basis": "calculated",
+   "plusMinus": 0.3,
+   "why": "150 g at 0.17 kg per liter.",
+   "sources": [
+    "lat"
+   ],
+   "liters": {
+    "5": 0.33,
+    "6": 0.36,
+    "7": 0.41,
+    "8": 0.44,
+    "10": 0.49,
+    "12": 0.53,
+    "14": 0.59,
+    "16": 0.66,
+    "2T": 0.25,
+    "3T": 0.27,
+    "4T": 0.3,
+    "XS": 0.72,
+    "S": 0.78,
+    "M": 0.9,
+    "L": 1.02,
+    "XL": 1.14,
+    "2XL": 1.26,
+    "3XL": 1.37
+   }
+  },
+  "pajamas": {
+   "name": "Pajamas, top and bottom",
+   "group": "sleep",
+   "body": "soft",
+   "method": "roll",
+   "step": "tops",
+   "basis": "calculated",
+   "plusMinus": 0.25,
+   "why": "A long-sleeve top plus light knit pants.",
+   "sources": [
+    "lat"
+   ],
+   "liters": {
+    "5": 0.91,
+    "6": 0.91,
+    "7": 1.03,
+    "8": 1.06,
+    "10": 1.29,
+    "12": 1.29,
+    "14": 1.48,
+    "16": 1.48,
+    "2T": 0.63,
+    "3T": 0.72,
+    "4T": 0.82,
+    "XS": 1.48,
+    "S": 1.63,
+    "M": 1.9,
+    "L": 2.17,
+    "XL": 2.45,
+    "2XL": 2.76,
+    "3XL": 3.08
+   }
+  },
+  "underwear": {
+   "name": "Underwear",
+   "group": "underwear",
+   "body": "soft",
+   "method": "roll",
+   "step": "small",
+   "basis": "calculated",
+   "plusMinus": 0.35,
+   "why": "Six pairs with six pairs of socks and six T-shirts fitted a 7.6 L cube. Briefs less, long boxers more.",
+   "sources": [
+    "ula"
+   ],
+   "liters": {
+    "5": 0.17,
+    "6": 0.17,
+    "7": 0.18,
+    "8": 0.18,
+    "10": 0.2,
+    "12": 0.2,
+    "14": 0.22,
+    "16": 0.22,
+    "2T": 0.14,
+    "3T": 0.15,
+    "4T": 0.16,
+    "XS": 0.22,
+    "S": 0.23,
+    "M": 0.25,
+    "L": 0.27,
+    "XL": 0.3,
+    "2XL": 0.32,
+    "3XL": 0.35
+   }
+  },
+  "bra": {
+   "name": "Bra",
+   "group": "underwear",
+   "body": "soft",
+   "method": "fold",
+   "step": "small",
+   "basis": "estimated",
+   "plusMinus": 0.4,
+   "why": "Not measured.",
+   "sources": [],
+   "liters": {
+    "5": 0.3,
+    "6": 0.3,
+    "7": 0.32,
+    "8": 0.32,
+    "10": 0.36,
+    "12": 0.36,
+    "14": 0.39,
+    "16": 0.39,
+    "2T": 0.25,
+    "3T": 0.27,
+    "4T": 0.28,
+    "XS": 0.39,
+    "S": 0.41,
+    "M": 0.45,
+    "L": 0.49,
+    "XL": 0.54,
+    "2XL": 0.58,
+    "3XL": 0.63
+   }
+  },
+  "socks": {
+   "name": "Socks, one pair",
+   "group": "underwear",
+   "body": "soft",
+   "method": "sock",
+   "step": "small",
+   "basis": "calculated",
+   "plusMinus": 0.3,
+   "why": "Same cube load as underwear. Thick hiking socks are about 0.45 L.",
+   "sources": [
+    "ula"
+   ],
+   "liters": {
+    "5": 0.2,
+    "6": 0.2,
+    "7": 0.21,
+    "8": 0.21,
+    "10": 0.24,
+    "12": 0.24,
+    "14": 0.26,
+    "16": 0.26,
+    "2T": 0.17,
+    "3T": 0.18,
+    "4T": 0.19,
+    "XS": 0.26,
+    "S": 0.27,
+    "M": 0.3,
+    "L": 0.33,
+    "XL": 0.36,
+    "2XL": 0.39,
+    "3XL": 0.42
+   }
+  },
+  "tights": {
+   "name": "Tights",
+   "group": "underwear",
+   "body": "soft",
+   "method": "roll",
+   "step": "small",
+   "basis": "estimated",
+   "plusMinus": 0.4,
+   "why": "Not measured.",
+   "sources": [],
+   "liters": {
+    "5": 0.13,
+    "6": 0.13,
+    "7": 0.14,
+    "8": 0.14,
+    "10": 0.16,
+    "12": 0.16,
+    "14": 0.17,
+    "16": 0.17,
+    "2T": 0.11,
+    "3T": 0.12,
+    "4T": 0.13,
+    "XS": 0.17,
+    "S": 0.18,
+    "M": 0.2,
+    "L": 0.22,
+    "XL": 0.24,
+    "2XL": 0.26,
+    "3XL": 0.28
+   }
+  },
+  "rainjacket": {
+   "name": "Rain jacket",
+   "group": "coats",
+   "body": "soft",
+   "method": "roll",
+   "step": "tops",
+   "basis": "calculated",
+   "plusMinus": 0.3,
+   "why": "350 to 400 g shell. An ultralight one is about 0.8 L.",
+   "sources": [
+    "weights"
+   ],
+   "liters": {
+    "5": 0.86,
+    "6": 0.86,
+    "7": 0.97,
+    "8": 1.01,
+    "10": 1.22,
+    "12": 1.22,
+    "14": 1.4,
+    "16": 1.4,
+    "2T": 0.59,
+    "3T": 0.68,
+    "4T": 0.77,
+    "XS": 1.4,
+    "S": 1.55,
+    "M": 1.8,
+    "L": 2.05,
+    "XL": 2.32,
+    "2XL": 2.61,
+    "3XL": 2.92
+   }
+  },
+  "lightjacket": {
+   "name": "Light jacket",
+   "group": "coats",
+   "body": "soft",
+   "method": "fold",
+   "step": "tops",
+   "basis": "estimated",
+   "plusMinus": 0.35,
+   "why": "Between a sweatshirt and a fleece.",
+   "sources": [],
+   "liters": {
+    "5": 1.44,
+    "6": 1.44,
+    "7": 1.62,
+    "8": 1.68,
+    "10": 2.04,
+    "12": 2.04,
+    "14": 2.34,
+    "16": 2.34,
+    "2T": 0.99,
+    "3T": 1.14,
+    "4T": 1.29,
+    "XS": 2.34,
+    "S": 2.58,
+    "M": 3,
+    "L": 3.42,
+    "XL": 3.87,
+    "2XL": 4.35,
+    "3XL": 4.86
+   }
+  },
+  "puffer": {
+   "name": "Light puffer jacket",
+   "group": "coats",
+   "body": "soft",
+   "method": "fold",
+   "step": "tops",
+   "basis": "calculated",
+   "plusMinus": 0.35,
+   "why": "Two jackets stuffed in their own pocket measured 2.75 L and 5.1 L.",
+   "sources": [
+    "nano",
+    "down"
+   ],
+   "liters": {
+    "5": 1.82,
+    "6": 1.82,
+    "7": 2.05,
+    "8": 2.13,
+    "10": 2.58,
+    "12": 2.58,
+    "14": 2.96,
+    "16": 2.96,
+    "2T": 1.25,
+    "3T": 1.44,
+    "4T": 1.63,
+    "XS": 2.96,
+    "S": 3.27,
+    "M": 3.8,
+    "L": 4.33,
+    "XL": 4.9,
+    "2XL": 5.51,
+    "3XL": 6.16
+   }
+  },
+  "wintercoat": {
+   "name": "Winter coat",
+   "group": "coats",
+   "body": "soft",
+   "method": "fold",
+   "step": "tops",
+   "basis": "estimated",
+   "plusMinus": 0.35,
+   "why": "Boxes of insulated jackets give 9 to 12.6 L each. Best worn on the plane.",
+   "sources": [
+    "hit"
+   ],
+   "liters": {
+    "5": 4.32,
+    "6": 4.32,
+    "7": 4.86,
+    "8": 5.04,
+    "10": 6.12,
+    "12": 6.12,
+    "14": 7.02,
+    "16": 7.02,
+    "2T": 2.97,
+    "3T": 3.42,
+    "4T": 3.87,
+    "XS": 7.02,
+    "S": 7.74,
+    "M": 9,
+    "L": 10.26,
+    "XL": 11.61,
+    "2XL": 13.05,
+    "3XL": 14.58
+   }
+  },
+  "blazer": {
+   "name": "Blazer or suit jacket",
+   "group": "coats",
+   "body": "soft",
+   "method": "fold",
+   "step": "tops",
+   "basis": "estimated",
+   "plusMinus": 0.35,
+   "why": "Not measured.",
+   "sources": [],
+   "liters": {
+    "5": 1.92,
+    "6": 1.92,
+    "7": 2.16,
+    "8": 2.24,
+    "10": 2.72,
+    "12": 2.72,
+    "14": 3.12,
+    "16": 3.12,
+    "2T": 1.32,
+    "3T": 1.52,
+    "4T": 1.72,
+    "XS": 3.12,
+    "S": 3.44,
+    "M": 4,
+    "L": 4.56,
+    "XL": 5.16,
+    "2XL": 5.8,
+    "3XL": 6.48
+   }
+  },
+  "scarf": {
+   "name": "Scarf",
+   "group": "extras",
+   "body": "soft",
+   "method": "roll",
+   "step": "small",
+   "basis": "estimated",
+   "plusMinus": 0.4,
+   "why": "Not measured.",
+   "sources": [],
+   "liters": {
+    "5": 0.53,
+    "6": 0.53,
+    "7": 0.56,
+    "8": 0.57,
+    "10": 0.63,
+    "12": 0.63,
+    "14": 0.69,
+    "16": 0.69,
+    "2T": 0.45,
+    "3T": 0.48,
+    "4T": 0.5,
+    "XS": 0.69,
+    "S": 0.73,
+    "M": 0.8,
+    "L": 0.87,
+    "XL": 0.95,
+    "2XL": 1.03,
+    "3XL": 1.12
+   }
+  },
+  "beanie": {
+   "name": "Warm hat",
+   "group": "extras",
+   "body": "soft",
+   "method": "roll",
+   "step": "small",
+   "basis": "estimated",
+   "plusMinus": 0.4,
+   "why": "Not measured.",
+   "sources": [],
+   "liters": {
+    "5": 0.26,
+    "6": 0.26,
+    "7": 0.28,
+    "8": 0.28,
+    "10": 0.32,
+    "12": 0.32,
+    "14": 0.34,
+    "16": 0.34,
+    "2T": 0.22,
+    "3T": 0.24,
+    "4T": 0.25,
+    "XS": 0.34,
+    "S": 0.36,
+    "M": 0.4,
+    "L": 0.44,
+    "XL": 0.48,
+    "2XL": 0.52,
+    "3XL": 0.56
+   }
+  },
+  "gloves": {
+   "name": "Gloves",
+   "group": "extras",
+   "body": "soft",
+   "method": "flat",
+   "step": "small",
+   "basis": "estimated",
+   "plusMinus": 0.4,
+   "why": "Not measured.",
+   "sources": [],
+   "liters": {
+    "5": 0.26,
+    "6": 0.26,
+    "7": 0.28,
+    "8": 0.28,
+    "10": 0.32,
+    "12": 0.32,
+    "14": 0.34,
+    "16": 0.34,
+    "2T": 0.22,
+    "3T": 0.24,
+    "4T": 0.25,
+    "XS": 0.34,
+    "S": 0.36,
+    "M": 0.4,
+    "L": 0.44,
+    "XL": 0.48,
+    "2XL": 0.52,
+    "3XL": 0.56
+   }
+  },
+  "sunhat": {
+   "name": "Sun hat",
+   "group": "extras",
+   "body": "soft",
+   "method": "flat",
+   "step": "small",
+   "basis": "estimated",
+   "plusMinus": 0.5,
+   "why": "Soft brim, filled with clothes. A stiff one does not belong in a full bag.",
+   "sources": [],
+   "liters": {
+    "5": 0.99,
+    "6": 0.99,
+    "7": 1.05,
+    "8": 1.07,
+    "10": 1.19,
+    "12": 1.19,
+    "14": 1.29,
+    "16": 1.29,
+    "2T": 0.84,
+    "3T": 0.9,
+    "4T": 0.95,
+    "XS": 1.29,
+    "S": 1.37,
+    "M": 1.5,
+    "L": 1.64,
+    "XL": 1.79,
+    "2XL": 1.94,
+    "3XL": 2.1
+   }
+  },
+  "belt": {
+   "name": "Belt",
+   "group": "extras",
+   "body": "hard",
+   "method": "flat",
+   "step": "small",
+   "basis": "estimated",
+   "plusMinus": 0.4,
+   "why": "Not measured.",
+   "sources": [],
+   "liters": {
+    "5": 0.23,
+    "6": 0.23,
+    "7": 0.24,
+    "8": 0.25,
+    "10": 0.28,
+    "12": 0.28,
+    "14": 0.3,
+    "16": 0.3,
+    "2T": 0.2,
+    "3T": 0.21,
+    "4T": 0.22,
+    "XS": 0.3,
+    "S": 0.32,
+    "M": 0.35,
+    "L": 0.38,
+    "XL": 0.42,
+    "2XL": 0.45,
+    "3XL": 0.49
+   }
+  },
+  "towel": {
+   "name": "Travel towel",
+   "group": "extras",
+   "body": "soft",
+   "method": "roll",
+   "step": "one",
+   "basis": "estimated",
+   "plusMinus": 0.4,
+   "why": "Thin microfiber.",
+   "sources": [
+    "shoes"
+   ],
+   "liters": 0.8
+  },
+  "beachtowel": {
+   "name": "Beach towel",
+   "group": "extras",
+   "body": "soft",
+   "method": "roll",
+   "step": "one",
+   "basis": "calculated",
+   "plusMinus": 0.25,
+   "why": "450 g at 0.17 kg per liter.",
+   "sources": [
+    "lat"
+   ],
+   "liters": 2.7
+  },
+  "washbag": {
+   "name": "Washbag, one person",
+   "group": "bathroom",
+   "body": "hard",
+   "method": "bag",
+   "step": "one",
+   "basis": "estimated",
+   "plusMinus": 0.35,
+   "why": "Travel sizes. A full-size kit is 4 to 5 L.",
+   "sources": [],
+   "liters": 2.5
+  },
+  "makeup": {
+   "name": "Makeup bag",
+   "group": "bathroom",
+   "body": "hard",
+   "method": "bag",
+   "step": "one",
+   "basis": "estimated",
+   "plusMinus": 0.4,
+   "why": "Not measured.",
+   "sources": [],
+   "liters": 1
+  },
+  "medicine": {
+   "name": "Medicine",
+   "group": "bathroom",
+   "body": "hard",
+   "method": "bag",
+   "step": "one",
+   "basis": "estimated",
+   "plusMinus": 0.4,
+   "why": "Not measured.",
+   "sources": [],
+   "liters": 0.3
+  },
+  "sunscreen": {
+   "name": "Sunscreen",
+   "group": "bathroom",
+   "body": "hard",
+   "method": "bag",
+   "step": "one",
+   "basis": "estimated",
+   "plusMinus": 0.3,
+   "why": "A 200 ml tube.",
+   "sources": [],
+   "liters": 0.3
+  },
+  "firstaid": {
+   "name": "First-aid kit",
+   "group": "bathroom",
+   "body": "hard",
+   "method": "bag",
+   "step": "one",
+   "basis": "estimated",
+   "plusMinus": 0.4,
+   "why": "Not measured.",
+   "sources": [],
+   "liters": 0.8
+  },
+  "soap": {
+   "name": "Laundry soap",
+   "group": "bathroom",
+   "body": "hard",
+   "method": "bag",
+   "step": "one",
+   "basis": "estimated",
+   "plusMinus": 0.4,
+   "why": "Travel tube or sheets.",
+   "sources": [],
+   "liters": 0.15
+  },
+  "hairdryer": {
+   "name": "Hair dryer",
+   "group": "bathroom",
+   "body": "hard",
+   "method": "bag",
+   "step": "one",
+   "basis": "estimated",
+   "plusMinus": 0.35,
+   "why": "Not measured.",
+   "sources": [],
+   "liters": 2
+  },
+  "charger": {
+   "name": "Phone charger and cable",
+   "group": "daybag",
+   "body": "hard",
+   "method": "bag",
+   "step": "one",
+   "basis": "estimated",
+   "plusMinus": 0.3,
+   "why": "Not measured.",
+   "sources": [],
+   "liters": 0.25
+  },
+  "adapter": {
+   "name": "Plug adapter",
+   "group": "daybag",
+   "body": "hard",
+   "method": "bag",
+   "step": "one",
+   "basis": "estimated",
+   "plusMinus": 0.3,
+   "why": "Not measured.",
+   "sources": [],
+   "liters": 0.2
+  },
+  "passport": {
+   "name": "Passport",
+   "group": "daybag",
+   "body": "hard",
+   "method": "bag",
+   "step": "one",
+   "basis": "estimated",
+   "plusMinus": 0.3,
+   "why": "Not measured.",
+   "sources": [],
+   "liters": 0.05
+  },
+  "sunglasses": {
+   "name": "Sunglasses in a case",
+   "group": "daybag",
+   "body": "hard",
+   "method": "bag",
+   "step": "one",
+   "basis": "estimated",
+   "plusMinus": 0.3,
+   "why": "Not measured.",
+   "sources": [],
+   "liters": 0.4
+  },
+  "laptop": {
+   "name": "Laptop and charger",
+   "group": "daybag",
+   "body": "hard",
+   "method": "flat",
+   "step": "one",
+   "basis": "estimated",
+   "plusMinus": 0.25,
+   "why": "A 15-inch laptop is about 1.7 L, the charger 0.4 L.",
+   "sources": [],
+   "liters": 2.2
+  },
+  "tablet": {
+   "name": "Tablet",
+   "group": "daybag",
+   "body": "hard",
+   "method": "flat",
+   "step": "one",
+   "basis": "estimated",
+   "plusMinus": 0.25,
+   "why": "Not measured.",
+   "sources": [],
+   "liters": 0.6
+  },
+  "book": {
+   "name": "Book",
+   "group": "daybag",
+   "body": "hard",
+   "method": "flat",
+   "step": "one",
+   "basis": "estimated",
+   "plusMinus": 0.4,
+   "why": "Not measured.",
+   "sources": [],
+   "liters": 0.5
+  },
+  "waterbottle": {
+   "name": "Water bottle",
+   "group": "daybag",
+   "body": "hard",
+   "method": "bag",
+   "step": "one",
+   "basis": "estimated",
+   "plusMinus": 0.3,
+   "why": "Empty and rigid.",
+   "sources": [],
+   "liters": 1
+  },
+  "teddy": {
+   "name": "Stuffed animal",
+   "group": "kids",
+   "body": "soft",
+   "method": "flat",
+   "step": "one",
+   "basis": "estimated",
+   "plusMinus": 0.6,
+   "why": "Varies more than anything else here.",
+   "sources": [],
+   "liters": 1.5
+  }
+ },
+ "footwear": {
+  "formula": "liters for a pair = 0.16 x (foot cm + 2.5)^3 / 1000 x type factor",
+  "pairFactor": 0.16,
+  "addCm": 2.5,
+  "footCm": {
+   "mens": {
+    "6": 24,
+    "7": 25,
+    "8": 26,
+    "9": 27,
+    "10": 28,
+    "11": 29,
+    "12": 30,
+    "13": 31,
+    "14": 32,
+    "15": 33,
+    "6.5": 24.5,
+    "7.5": 25.5,
+    "8.5": 26.5,
+    "9.5": 27.5,
+    "10.5": 28.5,
+    "11.5": 29.5,
+    "12.5": 30.5,
+    "13.5": 31.5,
+    "14.5": 32.5
+   },
+   "womens": {
+    "4": 21,
+    "5": 22,
+    "6": 23,
+    "7": 24,
+    "8": 25,
+    "9": 26,
+    "10": 27,
+    "11": 28,
+    "12": 29,
+    "13": 30,
+    "4.5": 21.5,
+    "5.5": 22.5,
+    "6.5": 23.5,
+    "7.5": 24.5,
+    "8.5": 25.5,
+    "9.5": 26.5,
+    "10.5": 27.5,
+    "11.5": 28.5,
+    "12.5": 29.5
+   },
+   "kidsToddler": {
+    "5": 11.5,
+    "6": 12.5,
+    "7": 13.5,
+    "8": 14.5,
+    "9": 15,
+    "10": 16,
+    "11": 17,
+    "12": 17.5,
+    "13": 18.5
+   },
+   "kidsBig": {
+    "1": 19,
+    "2": 20,
+    "3": 21,
+    "4": 22,
+    "5": 23,
+    "6": 24,
+    "7": 25
+   }
+  },
+  "types": {
+   "sneakers": {
+    "name": "Sneakers or walking shoes",
+    "factor": 1,
+    "basis": "calculated",
+    "plusMinus": 0.25
+   },
+   "dress": {
+    "name": "Dress shoes",
+    "factor": 0.85,
+    "basis": "estimated",
+    "plusMinus": 0.3
+   },
+   "flats": {
+    "name": "Flats",
+    "factor": 0.45,
+    "basis": "estimated",
+    "plusMinus": 0.35
+   },
+   "heels": {
+    "name": "Heels",
+    "factor": 0.9,
+    "basis": "estimated",
+    "plusMinus": 0.35
+   },
+   "sandals": {
+    "name": "Sandals",
+    "factor": 0.5,
+    "basis": "estimated",
+    "plusMinus": 0.35
+   },
+   "flipflops": {
+    "name": "Flip-flops",
+    "factor": 0.35,
+    "basis": "estimated",
+    "plusMinus": 0.3
+   },
+   "boots": {
+    "name": "Ankle or hiking boots",
+    "factor": 1.5,
+    "basis": "estimated",
+    "plusMinus": 0.3
+   },
+   "tallboots": {
+    "name": "Tall boots",
+    "factor": 2.2,
+    "basis": "estimated",
+    "plusMinus": 0.35
+   }
+  },
+  "why": "Gives 5.0 L for men 11 and 4.0 L for EU 43, against 4 to 5 L reported for trainers out of the box. A 7.5 L cube takes shoes up to men 12 (5.5 L here).",
+  "sources": [
+   "nb",
+   "shoes",
+   "ula"
+  ]
+ },
+ "methods": {
+  "roll": 1,
+  "fold": 1,
+  "cube": 1,
+  "compressionCube": 1,
+  "vacuumBag": 1,
+  "note": "All 1 on purpose. In the one test with counts (Which?, four bags), folding fitted 129 items, rolling 121, compression cubes 118 and vacuum bags 113. AAA found rolling beat plain cubes. The evidence does not support promising room from a folding method.",
+  "sources": [
+   "which",
+   "aaa"
+  ]
+ },
+ "bags": {
+  "presets": {
+   "backpack": 25,
+   "carryon": 38,
+   "medium": 65,
+   "large": 100
+  },
+  "measuredAgainstStated": [
+   {
+    "bag": "Travelpro Platinum Elite",
+    "stated": 39,
+    "measured": 40,
+    "ratio": 1.03
+   },
+   {
+    "bag": "Briggs & Riley Baseline",
+    "stated": 37,
+    "measured": 34.5,
+    "ratio": 0.93
+   },
+   {
+    "bag": "Rimowa Original Cabin",
+    "stated": 35,
+    "measured": 39.5,
+    "ratio": 1.13
+   },
+   {
+    "bag": "Away The Carry-On",
+    "stated": 41,
+    "measured": 35.5,
+    "ratio": 0.87
+   },
+   {
+    "bag": "Monos Carry-On Pro",
+    "stated": 36,
+    "measured": 29.8,
+    "ratio": 0.83
+   },
+   {
+    "bag": "Carl Friedrik Hybrid",
+    "stated": 39,
+    "measured": 38.5,
+    "ratio": 0.99
+   },
+   {
+    "bag": "Gregory Quadro Pro 22",
+    "stated": 44,
+    "measured": 43.5,
+    "ratio": 0.99
+   },
+   {
+    "bag": "Thule Aion",
+    "stated": 35,
+    "measured": 37.7,
+    "ratio": 1.08
+   },
+   {
+    "bag": "SwissGear Sion",
+    "stated": 38,
+    "measured": 40.5,
+    "ratio": 1.07
+   },
+   {
+    "bag": "TravelPro Maxlite 5",
+    "stated": 39,
+    "measured": 36.5,
+    "ratio": 0.94
+   },
+   {
+    "bag": "Delsey Helium Aero",
+    "stated": 41,
+    "measured": 42.5,
+    "ratio": 1.04
+   },
+   {
+    "bag": "Amazon Basics 20",
+    "stated": 34,
+    "measured": 36,
+    "ratio": 1.06
+   }
+  ],
+  "fromOutsideSize": {
+   "factor": 0.72,
+   "note": "If only outside height x width x depth is known, wheels included, start from this share as stated liters."
+  },
+  "expander": "Do not count the expander zip. Offer it as a fix."
+ },
+ "rule": {
+  "hardExtra": 1.15,
+  "closePoint": 0.88,
+  "sd": 0.12,
+  "fitsAt": -1.92,
+  "wontAt": 1
+ },
+ "designSizes": "Sizes 6 and 5, 10 and 12, 14 and 16 share a T-shirt pattern in the source, so their tops are equal.",
+ "sources": {
+  "lat": {
+   "what": "LAT Apparel product pages: garment measurements, pieces per case and case size, toddler 2 to adult 3XL",
+   "url": "https://www.latapparel.com/product/6901/Unisex-Fine-Jersey-T-Shirt.html"
+  },
+  "hit": {
+   "what": "Hit Promotional Products: pieces, weight and size of shipping boxes for Gildan and Stormtech clothes",
+   "url": "https://www.hitpromo.net/product/show/18500/gildan-adult-heavy-blend-hooded-sweatshirt"
+  },
+  "parcel": {
+   "what": "ParcelPath: jeans weights by waist size and kids range",
+   "url": "https://parcelpath.com/how-much-do-jeans-weigh"
+  },
+  "frjeans": {
+   "what": "Made-in-China listing: one folded pair of jeans, 30 x 15 x 5 cm, 0.8 kg",
+   "url": "https://sinotranshenan.en.made-in-china.com/product/EBDnUapujWRY/China-Premium-Wholesale-Nfpa-2112-Certified-100-Cotton-Fr-Denim-Jeans.html"
+  },
+  "polybag": {
+   "what": "PolybagMailers: folded length, width and thickness of six garments (called illustrative)",
+   "url": "https://polybagmailers.com/en/packing-apparel/"
+  },
+  "target": {
+   "what": "One Bag Travels: what fitted in Target packing cubes",
+   "url": "https://onebagtravels.com/target-packing-cubes-review-and-comparison/"
+  },
+  "ula": {
+   "what": "ULA Equipment: what fitted in its packing cubes",
+   "url": "https://www.ula-equipment.com/product/ula-packing-cubes/"
+  },
+  "porter": {
+   "what": "One Bag Travels: one load tried in a 46 L and a 30 L bag",
+   "url": "https://onebagtravels.com/osprey-porter-30-vs-46-size-comparison/"
+  },
+  "knack": {
+   "what": "One Bag Travels: nearly the same load in a 37 L and a 31 L bag",
+   "url": "https://onebagtravels.com/knack-pack-large-vs-medium-travel-backpack/"
+  },
+  "aaa": {
+   "what": "AAA: one load packed three ways in a 21-inch carry-on",
+   "url": "https://cluballiance.aaa.com/the-extra-mile/advice/travel/do-packing-cubes-really-help-save-space"
+  },
+  "rd": {
+   "what": "Reader's Digest: a list that fitted a 47.9 L Away with room to spare",
+   "url": "https://www.rd.com/article/away-bigger-carry-on-review/"
+  },
+  "which": {
+   "what": "Which?: the same clothes folded, rolled, cubed and vacuum packed in four bags",
+   "url": "https://www.which.co.uk/reviews/cabin-bags/article/how-to-pack-a-suitcase-the-most-space-efficient-way-aUwwz4Y6X3hs"
+  },
+  "gearlab": {
+   "what": "OutdoorGearLab: carry-on interiors measured by hand",
+   "url": "https://www.outdoorgearlab.com/topics/travel/best-carry-on-luggage"
+  },
+  "gearlabHow": {
+   "what": "OutdoorGearLab: how it measures, and why it ignores maker liters",
+   "url": "https://outdoorgearlab.com/topics/travel/best-carry-on-luggage/how-we-test"
+  },
+  "nb": {
+   "what": "New Balance: foot length by shoe size",
+   "url": "https://www.newbalance.com/size-guide.html?afsrc=1&bfsrc=7"
+  },
+  "shoes": {
+   "what": "Ryanwear: trainers out of the box take 4 to 5 L (EU 43)",
+   "url": "https://ryanwear.net/blog/bulk-budget-carry-on-litres"
+  },
+  "nano": {
+   "what": "Greenbelly: Patagonia Nano Puff packs to 8 x 6 x 3.5 in",
+   "url": "https://www.greenbelly.co/pages/patagonia-nano-puff-review"
+  },
+  "down": {
+   "what": "Greenbelly: Patagonia Down Sweater packs to about 9.5 x 7.25 x 4.5 in",
+   "url": "https://www.greenbelly.co/pages/patagonia-down-sweater-review"
+  },
+  "gym": {
+   "what": "Gymboree girls size chart: waist and inseam 2T to 14",
+   "url": "https://www.gymboree.com/us/content/size-chart"
+  },
+  "steves": {
+   "what": "Rick Steves forum: lists people take in a 21 x 14 x 9 in bag, and one such bag measured 18 x 13 x 8 in",
+   "url": "https://community.ricksteves.com/travel-forum/packing/is-the-21-x14-x9-rolling-carry-on-really-enough"
+  },
+  "ditch": {
+   "what": "Ditch the Suitcase: loads travelers report in 40 L and 45 L bags (second-hand)",
+   "url": "https://ditchthesuitcase.com/blog/40l-vs-45l-travel-backpack"
+  },
+  "thrifty": {
+   "what": "Thrifty Nomads: full list carried in a 28 L backpack",
+   "url": "https://thriftynomads.com/the-ultimate-guide-packing-light-mens-edition/"
+  },
+  "weights": {
+   "what": "Better Trail, Treeline and Indetexx: garment weights",
+   "url": "https://bettertrail.com/outdoor-gear/best-rain-jackets"
+  }
+ },
+ "evidence": {
+  "shippingCases": [
+   {
+    "label": "T-shirt, toddler 2 to 7",
+    "liters": 0.33,
+    "clothAreaSqIn": 595,
+    "gramsCalculated": 59,
+    "kgPerLiter": 0.18,
+    "kind": "tee"
+   },
+   {
+    "label": "T-shirt, youth XS to S",
+    "liters": 0.46,
+    "clothAreaSqIn": 683,
+    "gramsCalculated": 67,
+    "kgPerLiter": 0.15,
+    "kind": "tee"
+   },
+   {
+    "label": "T-shirt, youth M to XL",
+    "liters": 0.62,
+    "clothAreaSqIn": 1075,
+    "gramsCalculated": 106,
+    "kgPerLiter": 0.17,
+    "kind": "tee"
+   },
+   {
+    "label": "T-shirt, women XS to L",
+    "liters": 0.67,
+    "clothAreaSqIn": 1105,
+    "gramsCalculated": 109,
+    "kgPerLiter": 0.16,
+    "kind": "tee"
+   },
+   {
+    "label": "T-shirt, adult XS to XL",
+    "liters": 0.76,
+    "clothAreaSqIn": 1391,
+    "gramsCalculated": 137,
+    "kgPerLiter": 0.18,
+    "kind": "tee"
+   },
+   {
+    "label": "T-shirt, adult 2XL to 3XL",
+    "liters": 1.12,
+    "clothAreaSqIn": 2135,
+    "gramsCalculated": 210,
+    "kgPerLiter": 0.19,
+    "kind": "tee"
+   },
+   {
+    "label": "Long-sleeve top, toddler 2 to 6",
+    "liters": 0.62,
+    "clothAreaSqIn": 711,
+    "gramsCalculated": 70,
+    "kgPerLiter": 0.11,
+    "kind": "long"
+   },
+   {
+    "label": "Long-sleeve top, women S to 2XL",
+    "liters": 0.89,
+    "clothAreaSqIn": 1878,
+    "gramsCalculated": 185,
+    "kgPerLiter": 0.21,
+    "kind": "long"
+   },
+   {
+    "label": "Long-sleeve top, adult S to 3XL",
+    "liters": 1.15,
+    "clothAreaSqIn": 2128,
+    "gramsCalculated": 209,
+    "kgPerLiter": 0.18,
+    "kind": "long"
+   },
+   {
+    "label": "Sweatshirt, toddler 2 to 4",
+    "liters": 0.89,
+    "clothAreaSqIn": 636,
+    "gramsCalculated": 103,
+    "kgPerLiter": 0.12,
+    "kind": "long"
+   },
+   {
+    "label": "Sweatshirt, toddler 5 to 7",
+    "liters": 1.28,
+    "clothAreaSqIn": 864,
+    "gramsCalculated": 140,
+    "kgPerLiter": 0.11,
+    "kind": "long"
+   },
+   {
+    "label": "Sweatshirt, youth XS to M",
+    "liters": 1.45,
+    "clothAreaSqIn": 1030,
+    "gramsCalculated": 167,
+    "kgPerLiter": 0.12,
+    "kind": "long"
+   },
+   {
+    "label": "Sweatshirt, youth L to XL",
+    "liters": 1.81,
+    "clothAreaSqIn": 1478,
+    "gramsCalculated": 239,
+    "kgPerLiter": 0.13,
+    "kind": "long"
+   },
+   {
+    "label": "Sweatshirt, adult S to M",
+    "liters": 2.84,
+    "clothAreaSqIn": 1724,
+    "gramsCalculated": 279,
+    "kgPerLiter": 0.1,
+    "kind": "long"
+   },
+   {
+    "label": "Sweatshirt, adult L to XL",
+    "liters": 3.32,
+    "clothAreaSqIn": 2188,
+    "gramsCalculated": 354,
+    "kgPerLiter": 0.11,
+    "kind": "long"
+   },
+   {
+    "label": "Hoodie, toddler 2 to 6",
+    "liters": 1.58,
+    "clothAreaSqIn": 900,
+    "gramsCalculated": 146,
+    "kgPerLiter": 0.09,
+    "kind": "hood"
+   },
+   {
+    "label": "Hoodie, youth XS to M",
+    "liters": 2.13,
+    "clothAreaSqIn": 1163,
+    "gramsCalculated": 188,
+    "kgPerLiter": 0.09,
+    "kind": "hood"
+   },
+   {
+    "label": "Hoodie, youth L to XL",
+    "liters": 2.53,
+    "clothAreaSqIn": 1717,
+    "gramsCalculated": 278,
+    "kgPerLiter": 0.11,
+    "kind": "hood"
+   },
+   {
+    "label": "Hoodie, adult S to M",
+    "liters": 3.27,
+    "clothAreaSqIn": 1969,
+    "gramsCalculated": 319,
+    "kgPerLiter": 0.1,
+    "kind": "hood"
+   },
+   {
+    "label": "Hoodie, adult L to XL",
+    "liters": 4,
+    "clothAreaSqIn": 2499,
+    "gramsCalculated": 405,
+    "kgPerLiter": 0.1,
+    "kind": "hood"
+   }
+  ]
+ }
+}
