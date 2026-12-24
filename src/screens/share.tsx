@@ -4,7 +4,7 @@ import { go, type Route } from '../router';
 import { Art, BackTo, Card, Case, Check, Field, H1, H2, Icon, Lead, Line, Main, NotFound, Screen, Seg, TALL, Tap, Toggle } from '../ui/kit';
 import { decode, encode, makeCopy, toItems, type Copy } from '../model/share';
 import { ageNow, newId, own, people, tripName } from '../model/trip';
-import { BAGS, GROUPS, GROUP_ART, KINDS, guessSizes, isKid, itemName } from '../model/catalog';
+import { BAGS, GROUPS, KINDS, groupArt, groupLabel, guessSizes, isKid, itemName } from '../model/catalog';
 import { bagFit, down } from '../model/fit';
 import { fingerprint } from '../model/list';
 import { addDays, short } from '../model/dates';
@@ -34,7 +34,7 @@ export function GetCopy({ data }: { data: string }) {
   if (!c) return <Screen foot={<Main to="/">Go to the start</Main>}><div class="top" /><H1>This link is broken</H1><Lead>Part of it is missing. Ask for it again, and open the whole link.</Lead></Screen>;
   const gs = GROUPS.filter(g => c.items.some(i => group(i) === g));
   return <Screen foot={<Main to={`/copy/${data}/fit`}>Make it mine</Main>}><div class="shared">Shared list</div><H1>{c.from} sent you a list</H1><Lead>{c.items.length} things for {c.days} day{c.days === 1 ? '' : 's'}{c.place ? ` in ${c.place}` : ''}{c.start ? `, from ${short(c.start)}` : ''}.</Lead>
-    <Card cls="mt16">{gs.map(g => { const it = c.items.filter(i => group(i) === g), on = open === g; return <section><button type="button" class="tap line" aria-expanded={on} onClick={() => setOpen(on ? '' : g)}><span class="pic"><Art n={GROUP_ART[g][0]} c={GROUP_ART[g][1]} size={36} /></span><span class="text"><b>{g}</b></span><span class="num">{it.length}</span><Icon n={on ? 'up' : 'down'} size={20} /></button>{on && <ul class="plainlist">{it.map(i => <li>{itemName(i.kind in KINDS ? i.kind : 'tee', i.qty, i.name)}</li>)}</ul>}</section>; })}</Card></Screen>;
+    <Card cls="mt16">{gs.map(g => { const it = c.items.filter(i => group(i) === g), on = open === g; return <section><button type="button" class="tap line" aria-expanded={on} onClick={() => setOpen(on ? '' : g)}><span class="pic"><Art n={groupArt(g, it.map(i => i.kind))[0]} c={groupArt(g, it.map(i => i.kind))[1]} size={36} /></span><span class="text"><b>{groupLabel(g, it.map(i => i.kind))}</b></span><span class="num">{it.length}</span><Icon n={on ? 'up' : 'down'} size={20} /></button>{on && <ul class="plainlist">{it.map(i => <li>{itemName(i.kind in KINDS ? i.kind : 'tee', i.qty, i.name)}</li>)}</ul>}</section>; })}</Card></Screen>;
 }
 export function GetFit({ data }: { data: string }) {
   const c = decode(data), s = get(), ps = s.people.filter(p => !p.gone);
@@ -55,6 +55,6 @@ export function GetFit({ data }: { data: string }) {
     {isNew && <Card cls="mt12 form"><Field label="Name" value={name} max={20} onInput={setName} /><div class="two"><Field label="Age" value={age} max={3} mode="numeric" onInput={setAge} /><div class="field"><span>Clothes</span><Seg label="Clothes come from" opts={okAge && isKid(+age) ? [['w', 'Girls’'], ['m', 'Boys’']] : [['w', 'Women’s'], ['m', 'Men’s']]} value={cut} onPick={v => setCut(v as Cut)} /></div></div></Card>}
     <H2>Your trip</H2><Card><Line title="Leaving" end={<input class="time" type="date" aria-label="Day you leave" value={start} min={now()} onChange={e => { const v = (e.target as HTMLInputElement).value; if (/^\d{4}-\d\d-\d\d$/.test(v)) setStart(v); }} />} /><Line title="Days" end={<Step v={days} put={setDays} min={1} max={60} l="days" />} />
       <div class="line col"><span class="text"><b>Bag</b></span><Seg label="Bag" opts={(['backpack', 'carryon', 'medium', 'large'] as BagType[]).map(k => [k, BAGS[k].name])} value={bag} onPick={v => setBag(v as BagType)} /></div></Card>
-    <div class="banner mt16"><span class="pic"><Case look={{ type: bag, colors: [p.color], fill: Math.min(1, f.share), over: f.state === 'over' }} h={Math.round(84 * TALL[bag])} dark /></span><div class="text"><h2>{items.length} things</h2><span class={f.state === 'over' || f.state === 'risky' ? 'warn' : ''}>{f.state === 'over' ? 'They won’t fit this bag' : f.state === 'risky' ? 'They may not fit this bag' : f.state === 'snug' ? 'Snug, but it should close' : `They fit, with room for ${down(f.room)} L`}</span></div></div></Screen>;
+    <div class="banner mt16"><span class="pic"><Case look={{ type: bag, colors: [p.color], fill: Math.min(1, f.share), over: f.state === 'over' }} h={Math.round(84 * TALL[bag])} dark /></span><div class="text"><h2>{items.length} things</h2><span class={f.state === 'over' || f.state === 'risky' ? 'warn' : ''}>{f.state === 'over' ? 'They won’t fit this bag' : f.state === 'risky' ? 'They may not fit this bag' : f.state === 'snug' ? 'Snug, but it should close' : `They fit, with ${down(f.room)} L to spare`}</span></div></div></Screen>;
 }
 

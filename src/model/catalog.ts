@@ -139,3 +139,11 @@ export const sizeLine = (p: Pick<Person, 'top' | 'shoe'>) => `Clothes ${p.top}, 
 /** Things to tap on someone's first trip: "What do you always bring?" */
 export const ALWAYS = (age: number, cut: 'w' | 'm'): string[] => age < 3 ? ['nightlight', 'book', 'hoodie'] : age < 13 ? ['tablet', 'nightlight', 'goggles', 'hoodie', 'pillow', 'contacts', 'camera', ...(cut === 'w' ? ['leggings', 'skirt'] : ['belt'])]
   : ['contacts', 'hoodie', 'tablet', 'laptop', 'book', 'razor', 'pillow', 'camera', ...(cut === 'w' ? ['makeup', 'hairdryer', 'leggings', 'skirt'] : ['belt', 'goggles']), 'scarf'];
+
+/** The mixed group is called after what is really in it, and shows it: "Dresses", "Swim" or "Dress, swim". */
+export function groupLabel(g: Group, kinds: string[]): string {
+  if (g !== 'Dress, swim') return g;
+  const m = [...new Set(kinds.filter(k => KINDS[k]).map(k => k === 'dress' ? 'Dresses' : k === 'runclothes' ? 'Running' : 'Swim'))].sort();
+  return m.length < 2 ? m[0] || g : m.map((x, i) => i ? x.toLowerCase() : x.replace('Dresses', 'Dress')).join(', ');
+}
+export const groupArt = (g: Group, kinds: string[]): [string, string?] => { const k = g === 'Dress, swim' ? KINDS[kinds.find(x => KINDS[x]) || ''] : undefined; return k ? [k.art, k.color] : GROUP_ART[g]; };

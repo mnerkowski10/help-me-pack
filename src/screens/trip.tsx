@@ -3,7 +3,7 @@ import { get, now, set, setItem, setPerson, setTrip } from '../store';
 import { back, closeSheet, go, type Route } from '../router';
 import { useWeather } from '../live';
 import { Art, BackTo, Bar, Bell, Card, Case, Check, CheckBtn, Go, H1, H2, Icon, Lead, Line, Main, NotFound, Plain, Round, Screen, Seg, Sheet, Svg, Tap, Toggle, TALL, WHITE, DIM, MUTE, bagName, itemPic, lookOf, Field } from '../ui/kit';
-import { GROUPS, GROUP_ART, KINDS, SHARED, bareName, itemName, tileName } from '../model/catalog';
+import { GROUPS, KINDS, SHARED, bareName, groupArt, groupLabel, itemName, tileName } from '../model/catalog';
 import { about, bad, bagFit, bagOf, down, liters, shownUsed, up, type Fit } from '../model/fit';
 import { fixesFor, options, together, undoFix, type Option } from '../model/fixes';
 import { applyChanges, onlyLearned, plan, type Change, type Lesson } from '../model/list';
@@ -80,10 +80,8 @@ export function Lists({ t }: { t: Trip }) {
       {gs.map(g => <div class="mrow"><Art n={groupPic(g, all)[0]} c={groupPic(g, all)[1]} size={28} /><b>{groupName(g, all)}</b>{cols.map(p => { const it = all.filter(i => i.pid === p.id && groupOf(i) === g), n = it.filter(i => !i.packed).length; return it.length ? <Tap to={`${b}/list/${p.id}?open=${encodeURIComponent(g)}`} cls="mcell" label={`${p.name}, ${groupName(g, all)}: ${n ? n + ' left' : 'all packed'}`}><i class={n ? '' : 'done'} style={n ? undefined : { background: `var(--${p.color})`, borderColor: `var(--${p.color})` }}>{n || <Icon n="check" size={20} w={3.2} />}</i></Tap> : <span class="mcell none" />; })}</div>)}</Card>
     <Tap to={`${b}/shared`} cls="strip"><Art n="sunscreen" size={32} /><span>One for everyone</span><em>{sc.done} of {sc.all}</em><Go c={DIM} /></Tap></Screen>;
 }
-/** The mixed group is called after what is really in it, and shows it. */
-const mixed = (its: Item[]) => new Set(its.filter(i => i.qty > 0 && groupOf(i) === 'Dress, swim').map(i => i.kind === 'dress' ? 'Dresses' : i.kind === 'runclothes' ? 'Running' : 'Swim'));
-const groupName = (g: Group, its: Item[]) => { if (g !== 'Dress, swim') return g; const m = [...mixed(its)]; return m.length === 1 ? m[0] : m.length ? m.sort().join(', ').replace('Dresses', 'Dress').replace(/, (.)/g, (_, c) => ', ' + c.toLowerCase()) : g; };
-const groupPic = (g: Group, its: Item[]): [string, string?] => { const i = g === 'Dress, swim' ? its.find(x => x.qty > 0 && groupOf(x) === g && !x.custom) : undefined; return i ? [KINDS[i.kind].art, KINDS[i.kind].color] : GROUP_ART[g]; };
+const inGroup = (g: Group, its: Item[]) => its.filter(i => i.qty > 0 && !i.custom && groupOf(i) === g).map(i => i.kind);
+const groupName = (g: Group, its: Item[]) => groupLabel(g, inGroup(g, its)), groupPic = (g: Group, its: Item[]) => groupArt(g, inGroup(g, its));
 export const groupOf = (i: Item): Group => i.where === 'day' ? 'Day bag' : i.custom ? i.custom.group : KINDS[i.kind].group === 'Day bag' ? 'Extras' : KINDS[i.kind].group;
 
 const Flag = ({ t, i }: { t: Trip; i: Item }) => <button type="button" class="tap flag" aria-pressed={!!i.important} aria-label={i.important ? `${nameOf(i)}: important` : `Mark ${nameOf(i)} as important`} onClick={() => setItem(t.id, i.id, { important: !i.important })}><Bell on={!!i.important} size={23} c={i.important ? '#0A2E2A' : '#6F857E'} /></button>;
