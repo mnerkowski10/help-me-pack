@@ -93,7 +93,7 @@ export function wants(t: Trip, p: Person, home: Place | undefined, homeCC: strin
   if (!baby) add('briefs', O + (light ? 0 : 1) + (heavy ? 1 : 0) + (small ? 1 : 0), [r('briefs', 'One for each day', 'pink'), wash, !light && r('undo', 'And one spare')]);
   if (p.cut === 'w' && age >= 13) add('bra', light ? 1 : Math.min(3, Math.max(1, Math.ceil(O / 4)) + (heavy ? 1 : 0)), [r('bra', 'You wear one and wash it on the way', 'grey')]);
   const closed = share(l => l.hi >= 78 && does(l, 'beach', 'swim') ? 0.5 : 1);
-  add('socks', Math.max(1, Math.round(O * closed)) + (hike.length || snow.length ? 1 : 0), [r('sneaker', 'One for each day in closed shoes', 'navy'), wash, (hike.length > 0 || snow.length > 0) && r(hike.length ? 'hike' : 'snow', 'And a dry pair')]);
+  add('socks', Math.max(1, Math.round(O * closed)) + (hike.length || snow.length ? 1 : 0), [r('sneaker', 'One for each day in shoes', 'navy'), wash, (hike.length > 0 || snow.length > 0) && r(hike.length ? 'hike' : 'snow', 'And a dry pair')]);
   add('pj', (days >= 8 && !light && !t.laundry) || small ? 2 : 1, [r('moon', 'For sleeping'), smallNote]);
 
   // ---- coat, shoes
