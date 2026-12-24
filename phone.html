@@ -6,6 +6,4 @@ const q=new URLSearchParams(location.search),day=q.get('today');
 for(const w of(q.get('w')||'390').split(','))for(const p of(q.get('p')||location.hash.slice(1)||'/').split(',')){
 const f=document.createElement('iframe');f.title=w+' wide '+p;f.width=w;f.height=q.get('h')||844;f.src='./index.html#'+p;document.body.append(f);
 const set=()=>{f.contentWindow.__today=day};if(day){set();const n=setInterval(set,1);f.onload=()=>{set();clearInterval(n)}}}
-// Paste a link that was copied in the app to open it here: ?paste=1
-if(q.get('paste')){const b=document.createElement('input');b.setAttribute('aria-label','Paste a link');b.onchange=()=>{const u=new URL(b.value);if(u.origin===location.origin)document.querySelector('iframe').src=u.href;b.value=u.href.length+' characters'};document.body.append(b)}
 </script></body></html>
