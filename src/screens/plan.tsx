@@ -82,7 +82,10 @@ function Calendar({ t, half, setHalf }: { t: Trip; half?: string; setHalf: (d?: 
   const pick = (d: string) => {
     const from = half || (t.end ? undefined : t.start);
     if (!from || d < from) return t.end ? setHalf(d) : setTrip(t.id, x => ({ ...x, start: d }));
-    setHalf(undefined); setTrip(t.id, x => { const n = { ...x, start: from, end: d }; return { ...n, stops: balance(n) }; });
+    setHalf(undefined); setTrip(t.id, x => { 
+      const n = { ...x, start: from, end: d }, stops = balance(n), more = x.end && nightsLeft(x) === 0 ? nightsLeft({ ...n, stops }) : 0;
+      return { ...n, stops: more > 0 ? stops.map((s, i) => i === stops.length - 1 ? { ...s, nights: s.nights + more } : s) : stops }; // a longer trip means longer at the last stop
+    });
   };
   const first = today.slice(0, 7) + '-01';
   return <Card cls="cal"><div class="calhead"><Tap cls="nav" label="Month before" disabled={m <= first && !(t.start && t.start < first)} onClick={() => setM(months(m, -1))}><Icon n="back" size={20} w={2.6} /></Tap><h2 aria-live="polite">{monthYear(m)}</h2><Tap cls="nav" label="Next month" onClick={() => setM(months(m, 1))}><Icon n="next" size={20} w={2.6} /></Tap></div>
