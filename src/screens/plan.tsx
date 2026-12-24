@@ -110,7 +110,7 @@ export function StopCard({ t, stop, to, tag, sub }: { t: Trip; stop: Stop; to: s
   const s = get(), d = stopDates(t, stop), w = stopWx(stop, d?.days), st = wxStatus(t.id, stop.id), sc = sceneOf(stop), acts = stop.activities;
   const pic = w ? wxArt(w) : '';
   return <div class="stoprow"><div class="rail"><i /><Svg d={sticker(sc.inner, sc.kind)} /><i class="grow" /></div>
-    <Tap to={to} cls="stop" label={`${stop.place.name}${tag ? ', ' + tag.toLowerCase() : ''}`}><span class="r"><span class="text"><b>{stop.place.name}</b>{whereIs(stop.place, s.home) && <small class="wh">{whereIs(stop.place, s.home)}</small>}<small>{d ? range(d.from, d.to) : `${stop.nights} nights`}{sub ? ', ' + sub : ''}</small></span>
+    <Tap to={to} cls="stop" label={`${stop.place.name}${tag ? ', ' + tag.toLowerCase() : ''}`}><span class="r"><span class="text"><b>{stop.place.name}</b>{whereIs(stop.place, s.home) && <small class="wh">{whereIs(stop.place, s.home)}</small>}<small><span class="keep">{d ? range(d.from, d.to) : `${stop.nights} nights`}</span>{sub ? ', ' + sub : ''}</small></span>
       <span class="wx">{w ? <><span><Art n={pic} size={24} /><b>{deg(w.hi, s.units)} / {deg(w.lo, s.units)}</b></span></> : <small>{st === 'loading' ? 'Checking weather' : st === 'failed' ? 'No weather yet' : ''}</small>}{tag && <em>{tag}<Icon n="next" size={14} w={3} /></em>}</span></span>
       <span class="acts">{acts.length ? acts.slice(0, 2).map(a => <span><Art n={a} size={26} />{ACTIVITIES.find(x => x[0] === a)![1]}</span>) : <span class="none">Add what you’ll do there</span>}{acts.length > 2 && <span>+{acts.length - 2}</span>}</span></Tap></div>;
 }
