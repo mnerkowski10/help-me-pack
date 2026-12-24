@@ -2,10 +2,10 @@ import { useState } from 'preact/hooks';
 import { get, now, set } from '../store';
 import { go, type Route } from '../router';
 import { Art, BackTo, Card, Case, Check, Field, H1, H2, Icon, Lead, Line, Main, NotFound, Screen, Seg, TALL, Tap, Toggle } from '../ui/kit';
-import { decode, encode, makeCopy, toItems, type Copy } from '../model/share';
+import { decode, encode, makeCopy, toItems, toStops, type Copy } from '../model/share';
 import { ageNow, newId, own, people, tripName } from '../model/trip';
 import { BAGS, GROUPS, KINDS, groupArt, groupLabel, guessSizes, isKid, itemName } from '../model/catalog';
-import { bagFit, down } from '../model/fit';
+import { bagFit, down, learnedFor } from '../model/fit';
 import { fingerprint } from '../model/list';
 import { addDays, short } from '../model/dates';
 import { PERSON_COLORS } from '../art';
@@ -26,7 +26,7 @@ export function Share({ t, r }: { t: Trip; r: Route }) {
     <div class={`who n${Math.min(4, ps.length)}`} role="radiogroup" aria-label="Whose list">{ps.map(x => <button type="button" class={`tap ${x.id === pid ? 'on' : ''}`} role="radio" aria-checked={x.id === pid} onClick={() => { setPid(x.id); setMsg(''); }}><Case look={{ type: 'carryon', colors: [x.color] }} h={54} dark={x.id !== pid} /><span>{x.name}</span>{x.id === pid && <Check on size={22} />}</button>)}</div>
     <H2>Left out unless you add it</H2><Card><Hide k="medicine" l="Medicine" /><Hide k="sizes" l="Age and sizes" sub="Helps if it’s for the same person" /><Hide k="dates" l="Travel dates" sub="They show when you’re away" /></Card>
     {msg && <p class="good" aria-live="polite"><Icon n="check" size={18} c="#8FE8BD" w={3} />{msg}</p>}
-    <p class="credit">The link holds {own(p.name)} name, the place and {copy.items.length} things. Anyone who has it can open it, and a sent copy can’t be taken back.</p></Screen>;
+    <p class="credit">The link holds {own(p.name)} name, the {copy.stops!.length > 1 ? 'places' : 'place'} and {copy.items.length} things. Anyone who has it can open it, and a sent copy can’t be taken back.</p></Screen>;
 }
 const group = (i: Copy['items'][number]): Group => i.group || (i.day ? 'Day bag' : KINDS[i.kind].group);
 export function GetCopy({ data }: { data: string }) {
@@ -42,10 +42,11 @@ export function GetFit({ data }: { data: string }) {
   if (!c) return <NotFound />;
   const isNew = who === 'new', okAge = /^\d{1,3}$/.test(age) && +age <= 110, used = ps.map(p => p.color), color = PERSON_COLORS.find(x => !used.includes(x)) || 'purple';
   const fresh = (id: string): Person => ({ id, name: name.trim() || 'New', age: okAge ? +age : 30, ageOn: now(), cut: cut || 'w', color, ...(c.person && c.person.top && +age === c.person.age ? { top: c.person.top, bottom: c.person.bottom, shoe: c.person.shoe } : guessSizes(okAge ? +age : 30, cut || 'w')), guessed: true, style: 'normal', bag: { type: bag, liters: BAGS[bag].liters } });
-  const p = isNew ? fresh('preview') : ps.find(x => x.id === who)!, items = toItems(c, p.id, days), b = { id: 'b', type: bag, liters: BAGS[bag].liters, people: [p.id] }, f = bagFit({ bags: [b], items }, b, [p]), ok = !isNew || (name.trim() && okAge && cut);
+  const p = isNew ? fresh('preview') : ps.find(x => x.id === who)!, items = toItems(c, p.id, days), b = { id: 'b', type: bag, liters: BAGS[bag].liters, people: [p.id] }, f = bagFit({ bags: [b], items }, b, [p], learnedFor(s, [p.id])), ok = !isNew || (name.trim() && okAge && cut);
   const save = () => {
     const pid = isNew ? newId() : who, me = isNew ? fresh(pid) : p, id = newId(), bid = newId();
-    const t: Trip = { id, status: 'active', copied: true, people: [pid], bags: [{ ...b, id: bid, people: [pid] }], start, end: addDays(start, days - 1), leaveTime: '09:00', backTime: '17:00', mode: 'plane', overnight: false, stops: [{ id: newId(), place: { name: c.place || 'My trip' }, nights: days - 1, activities: [] }], styles: {}, laundry: false, shopping: 0, reminder: 'none', items: toItems(c, pid, days), fixes: [], reviewed: [], made: Date.now() };
+    const t: Trip = { id, status: 'active', copied: true, people: [pid], bags: [{ ...b, id: bid, people: [pid] }], start, end: addDays(start, days - 1), leaveTime: '09:00', backTime: '17:00', mode: 'plane', overnight: false, stops: [], styles: {}, laundry: false, shopping: 0, reminder: 'none', items: toItems(c, pid, days), fixes: [], reviewed: [], made: Date.now() };
+    t.stops = toStops(c, t);
     set(x => { const y = { ...x, people: isNew ? [...x.people, me] : x.people }; return { ...y, trips: [...y.trips, { ...t, listed: fingerprint(y, t) }] }; });
     go(`/trip/${id}/lists`, true);
   };

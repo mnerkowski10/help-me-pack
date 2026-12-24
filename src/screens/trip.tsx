@@ -78,7 +78,7 @@ export function Lists({ t }: { t: Trip }) {
     {les > 0 && <Tap to={`${b}/learned`} cls="strip learned"><Icon n="usual" size={26} c={WHITE} /><span>From past trips</span><em>{les} thing{s_(les)}</em><Go c={DIM} /></Tap>}
     <Card cls={`matrix n${cols.length}`}><div class="mrow head"><h2>Left to pack</h2>{cols.map(p => <Tap to={`${b}/list/${p.id}`} cls="mcol" label={`Open ${own(p.name)} list`}><Case look={{ type: 'carryon', colors: [p.color] }} h={36} /><span>{p.name}</span></Tap>)}</div>
       {gs.map(g => <div class="mrow"><Art n={groupPic(g, all)[0]} c={groupPic(g, all)[1]} size={28} /><b>{groupName(g, all)}</b>{cols.map(p => { const it = all.filter(i => i.pid === p.id && groupOf(i) === g), n = it.filter(i => !i.packed).length; return it.length ? <Tap to={`${b}/list/${p.id}?open=${encodeURIComponent(g)}`} cls="mcell" label={`${p.name}, ${groupName(g, all)}: ${n ? n + ' left' : 'all packed'}`}><i class={n ? '' : 'done'} style={n ? undefined : { background: `var(--${p.color})`, borderColor: `var(--${p.color})` }}>{n || <Icon n="check" size={20} w={3.2} />}</i></Tap> : <span class="mcell none" />; })}</div>)}</Card>
-    <Tap to={`${b}/shared`} cls="strip"><Art n="sunscreen" size={32} /><span>One for everyone</span><em>{sc.done} of {sc.all}</em><Go c={DIM} /></Tap></Screen>;
+    <Tap to={`${b}/shared`} cls="strip"><Art n="sunscreen" size={32} /><span>One for everyone</span><em>{sc.all ? `${sc.done} of ${sc.all}` : 'Nothing yet'}</em><Go c={DIM} /></Tap></Screen>;
 }
 const inGroup = (g: Group, its: Item[]) => its.filter(i => i.qty > 0 && !i.custom && groupOf(i) === g).map(i => i.kind);
 const groupName = (g: Group, its: Item[]) => groupLabel(g, inGroup(g, its)), groupPic = (g: Group, its: Item[]) => groupArt(g, inGroup(g, its));

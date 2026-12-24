@@ -6,7 +6,7 @@ import { applyChanges, changes, makeLists, onlyLearned, outfits, plan, suggest, 
 import { applyFix, options, together, undoFix } from '../src/model/fixes';
 import { context, learned, usuals } from '../src/model/learn';
 import { balance, checkable, live, nightsLeft, stopDates, tripDays, tripName, whereIs } from '../src/model/trip';
-import { decode, encode, makeCopy, refit } from '../src/model/share';
+import { decode, encode, makeCopy, refit, toStops } from '../src/model/share';
 import { googleLink, icsFile, momentKey, reminderAt } from '../src/model/reminder';
 import { rainWords, rankPlaces, summarize, usualArt, usualWeather, dayArt, stopWx } from '../src/model/weather';
 import { needsAdapter } from '../src/data/plugs';
@@ -253,6 +253,13 @@ describe('sharing', () => {
   it('survives the trip through a link', () => { const { t } = made(), c = makeCopy(t, otis, { medicine: false, sizes: false, dates: false }, 4), d = decode(encode(c)); expect(d).toEqual({ ...c, start: undefined, end: undefined, person: undefined, items: c.items.map(i => ({ day: false, ...i })) }); expect(encode(c).length).toBeLessThan(1500); });
   it('leaves out private things unless asked', () => { const { t } = made(), med = { ...t, items: [...t.items, { ...t.items[0], id: 'n:c9', kind: 'custom', name: 'Allergy medicine', custom: { size: 'small' as const, group: 'Day bag' as const } }] }; const no = makeCopy(med, nora, { medicine: false, sizes: false, dates: false }, 38); expect(JSON.stringify(no)).not.toMatch(/medicine/i); expect(no.start).toBeUndefined(); expect(no.person).toBeUndefined(); expect(JSON.stringify(makeCopy(med, nora, { medicine: true, sizes: true, dates: true }, 38))).toMatch(/medicine/); });
   it('rejects broken or hostile links', () => { for (const x of ['', 'abc', '%%%', encode({ from: 'x', days: 1, place: '', items: [] }), btoa('[1,2]'), btoa(JSON.stringify([1, 'a', 3, 'b', 0, 0, 0, [['constructor', 1], ['__proto__', 2]]]))]) expect(decode(x)).toBeUndefined(); });
+  it('brings its places, so the copy gets its own weather', () => {
+    const { t } = made(), c = decode(encode(makeCopy(t, otis, { medicine: false, sizes: false, dates: false }, 4)))!, at = (days: number) => { const n = { ...t, stops: [], start: '2027-06-01', end: addDays('2027-06-01', days - 1), overnight: false }; return toStops(c, n); };
+    expect(c.stops!.map(s => s.place.name)).toEqual(t.stops.map(s => s.place.name)); expect(c.stops![0].place.lat).toBeCloseTo(t.stops[0].place.lat!, 1);
+    for (const d of [1, 2, 3, 10, 20]) expect(at(d).reduce((s, x) => s + x.nights, 0)).toBe(d - 1); expect(at(10).length).toBe(t.stops.length);
+    const bad = decode(btoa(JSON.stringify([1, 'a', 3, 'b', 0, 0, 0, [['tee', 1]], [['Rome', 2, '<x>', 0, 0, 999, 5, 'x', -4], 7, [3]]])))!; expect(bad.stops).toEqual([{ nights: 2, place: { name: 'Rome' } }]);
+    expect(makeCopy({ ...t, name: 'Surprise for Theo' }, otis, { medicine: false, sizes: false, dates: false }, 4).place).not.toMatch(/Surprise/);
+  });
   it('carries Polish names', () => { const c = { from: 'Małgosia', days: 3, place: 'Kraków', items: [{ kind: 'tee', qty: 1 }] }; expect(decode(encode(c))!.place).toBe('Kraków'); });
   it('refits to fewer days', () => { const r = refit([{ kind: 'tee', qty: 6 }, { kind: 'boot', qty: 1 }], 10, 5); expect(r[0].qty).toBe(3); expect(r[1].qty).toBe(1); });
 });
