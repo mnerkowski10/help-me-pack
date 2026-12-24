@@ -99,6 +99,13 @@ export const ACTIVITIES: [Activity, string][] = [
   ['beach', 'Beach'], ['swim', 'Swimming'], ['boat', 'Boat trip'], ['hike', 'Hiking'], ['city', 'City walks'], ['dinner', 'Nice dinner'],
   ['museum', 'Museums'], ['run', 'Running'], ['work', 'Work'], ['snow', 'Snow'], ['camp', 'Camping'], ['event', 'Big event']
 ];
+/** In the cold months the winter things come first. Goes by the date and the map, so nothing moves while the weather loads. */
+export function activitiesFor(p: { lat?: number; elev?: number }, date?: string): [Activity, string][] {
+  const m = date ? +date.slice(5, 7) : 0, lat = p.lat ?? 0, winter = lat > 0 ? m >= 11 || m > 0 && m <= 3 : m >= 6 && m <= 9;
+  if (!winter || !(Math.abs(lat) > 46 || Math.abs(lat) > 34 && (p.elev || 0) > 900)) return ACTIVITIES;
+  const order = ['snow', 'city', 'dinner', 'museum', 'hike', 'swim', 'work', 'run', 'event', 'boat', 'camp', 'beach'];
+  return [...ACTIVITIES].sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0]));
+}
 export const activityName = (a: Activity) => ACTIVITIES.find(x => x[0] === a)![1];
 
 export const BAGS: Record<BagType, { name: string; liters: number; note: string; sub: string; min: number; max: number }> = {

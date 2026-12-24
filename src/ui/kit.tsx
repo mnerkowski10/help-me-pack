@@ -55,7 +55,7 @@ export const Go = ({ c = MUTE, size = 20 }: { c?: string; size?: number }) => <I
 export function Bar({ f, value }: { f?: Fit; value?: number }) {
   if (f && f.state === 'over' && f.share > 1) { const a = Math.round(100 / f.share); return <div class="bar over"><i style={{ width: a + '%' }} /><b /></div>; }
   const v = value ?? (f ? f.share : 0);
-  return <div class={`bar ${f ? f.state : ''}`}><i style={{ width: Math.max(v > 0 ? 4 : 0, Math.min(100, Math.round(v * 100))) + '%' }} /></div>;
+  return <div class={`bar ${f ? f.state === 'over' ? 'risky' : f.state : ''}`}><i style={{ width: Math.max(v > 0 ? 4 : 0, Math.min(100, Math.round(v * 100))) + '%' }} /></div>;
 }
 /** One line in a white card: picture, two lines of text, something at the end. */
 export const Line = ({ pic, title, sub, end, to, onClick, label }: { pic?: ComponentChildren; title: ComponentChildren; sub?: ComponentChildren; end?: ComponentChildren; to?: string; onClick?: () => void; label?: string }) => {

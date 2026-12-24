@@ -4,7 +4,7 @@ import { back, closeSheet, go, type Route } from '../router';
 import { useWeather } from '../live';
 import { Art, BackTo, Bar, Bell, Card, Case, Check, CheckBtn, Go, H1, H2, Icon, Lead, Line, Main, NotFound, Plain, Round, Screen, Seg, Sheet, Svg, Tap, Toggle, TALL, WHITE, DIM, MUTE, bagName, itemPic, lookOf, Field } from '../ui/kit';
 import { GROUPS, KINDS, SHARED, bareName, groupArt, groupLabel, itemName, tileName } from '../model/catalog';
-import { about, bad, bagFit, bagOf, down, liters, shownUsed, up, type Fit } from '../model/fit';
+import { about, bad, byPast, bagFit, bagOf, down, liters, shownUsed, up, type Fit } from '../model/fit';
 import { fixesFor, options, together, undoFix, type Option } from '../model/fixes';
 import { applyChanges, onlyLearned, plan, type Change, type Lesson } from '../model/list';
 import { checkable, count, countdown, listOf, live, newId, own, people, stopDates, stopNames, tripName, when } from '../model/trip';
@@ -29,8 +29,8 @@ function Hub({ t, on }: { t: Trip; on: 'Trip' | 'Lists' | 'Bags' }) {
     {on === 'Lists' ? <Tap to={`${b}/share`} cls="chipbtn" label="Share a list"><Icon n="share" size={20} c={WHITE} /><span>Share</span></Tap> : <span class="count">{countdown(t, now())}</span>}</div>
     <nav class="hubtabs" aria-label="This trip">{([['Trip', b], ['Lists', b + '/lists'], ['Bags', b + '/bags']] as const).map(([l, h]) => <Tap to={h} replace cls={l === on ? 'on' : ''} current={l === on}><span>{l}</span></Tap>)}</nav></>;
 }
-const roomFor = (f: Fit) => down(f.room) >= 1 ? `about ${down(f.room)} L to spare` : 'no room to add';
-const fitWords = (f: Fit, shop?: { liters: number }) => f.state === 'over' ? 'It won’t close like this' : f.state === 'risky' ? 'Very full. It may not close' : shop ? (down(f.room) >= shop.liters ? `Closes, with about ${down(f.room)} L for shopping` : `Closes, but only ${down(f.room)} L is left for shopping`) : f.state === 'snug' ? 'Snug. It should close with a push' : `Closes easily, ${roomFor(f)}`;
+const roomFor = (f: Fit) => down(f.room) >= 1 ? `${down(f.room)} L to spare` : 'no room to add';
+const fitWords = (f: Fit, shop?: { liters: number }) => byPast(f) ? 'Going by last time, it won’t close' : f.state === 'over' ? 'It won’t close like this' : f.state === 'risky' ? 'Very full. It may not close' : shop ? (down(f.room) >= shop.liters ? `Closes, with about ${down(f.room)} L for shopping` : `Closes, but only ${down(f.room)} L is left for shopping`) : f.state === 'snug' ? 'Snug. It should close with a push' : `Closes easily, ${roomFor(f)}`;
 
 // ---------- the trip page ----------
 export function TripPage({ t, r }: { t: Trip; r: Route }) {
@@ -75,7 +75,7 @@ export function Lists({ t }: { t: Trip }) {
   const les = t.copied ? 0 : plan(s, t, cc()).lessons.filter(l => l.l.trips > 0).length;
   return <Screen foot={foot}><Hub t={t} on="Lists" />
     {ch.length > 0 && <Tap to={`${b}/changes`} cls="strip"><Art n="partsun" size={28} /><span>{ch.length} change{s_(ch.length)} to look at</span><Go c={DIM} /></Tap>}
-    {les > 0 && <Tap to={`${b}/learned`} cls="strip learned"><Icon n="usual" size={26} c={WHITE} /><span>From your past trips</span><em>{les} thing{s_(les)}</em><Go c={DIM} /></Tap>}
+    {les > 0 && <Tap to={`${b}/learned`} cls="strip learned"><Icon n="usual" size={26} c={WHITE} /><span>From past trips</span><em>{les} thing{s_(les)}</em><Go c={DIM} /></Tap>}
     <Card cls={`matrix n${cols.length}`}><div class="mrow head"><h2>Left to pack</h2>{cols.map(p => <Tap to={`${b}/list/${p.id}`} cls="mcol" label={`Open ${own(p.name)} list`}><Case look={{ type: 'carryon', colors: [p.color] }} h={36} /><span>{p.name}</span></Tap>)}</div>
       {gs.map(g => <div class="mrow"><Art n={groupPic(g, all)[0]} c={groupPic(g, all)[1]} size={28} /><b>{groupName(g, all)}</b>{cols.map(p => { const it = all.filter(i => i.pid === p.id && groupOf(i) === g), n = it.filter(i => !i.packed).length; return it.length ? <Tap to={`${b}/list/${p.id}?open=${encodeURIComponent(g)}`} cls="mcell" label={`${p.name}, ${groupName(g, all)}: ${n ? n + ' left' : 'all packed'}`}><i class={n ? '' : 'done'} style={n ? undefined : { background: `var(--${p.color})`, borderColor: `var(--${p.color})` }}>{n || <Icon n="check" size={20} w={3.2} />}</i></Tap> : <span class="mcell none" />; })}</div>)}</Card>
     <Tap to={`${b}/shared`} cls="strip"><Art n="sunscreen" size={32} /><span>One for everyone</span><em>{sc.done} of {sc.all}</em><Go c={DIM} /></Tap></Screen>;
@@ -187,7 +187,7 @@ export function FixPage({ t, bagId }: { t: Trip; bagId: string }) {
   const flip = (id: string) => setOn(on.includes(id) ? on.filter(x => x !== id) : list.find(o => o.id === id)?.bag ? [id] : [...on.filter(x => !list.find(o => o.id === x)?.bag), id]);
   const good = picked.length > 0 && !bad(res.fit);
   return <Screen foot={<><p class={`verdict ${good ? 'good' : ''}`} aria-live="polite">{!picked.length ? `Take out about ${up(f.out)} L. Pick one or more.` : good ? (res.fit.state === 'snug' ? 'Then it should close with a push.' : 'Then it closes easily.') : `Still about ${up(res.fit.out)} L too much. Add another.`}</p><Main disabled={!picked.length} onClick={() => { setTrip(t.id, () => res.trip); back(b + '/bags'); }}>{picked.length > 1 ? 'Use these fixes' : 'Use this fix'}</Main></>}>
-    <BackTo to={b + '/bags'} label="Bags" /><H1>{whoseBag(bag, ps)} {f.state === 'over' ? 'won’t close' : 'may not close'}</H1><Lead>About {shownUsed(f)} L of things in a {bag.liters} L bag.{f.state === 'risky' ? ' Clothes need some air, so that’s very full.' : ''}</Lead>
+    <BackTo to={b + '/bags'} label="Bags" /><H1>{whoseBag(bag, ps)} {f.state === 'over' ? 'won’t close' : 'may not close'}</H1><Lead>About {shownUsed(f)} L of things in a {bag.liters} L bag.{byPast(f) ? ' Going by how your bags closed before, that’s too much.' : f.state === 'risky' ? ' Clothes need some air, so that’s very full.' : ''}</Lead>
     <div class="opencase"><Svg d={openCase(who?.color || 'gray', pieces(f.items.filter(i => i !== big), true), { dark: true, shape: shapeOf(bag), over: big ? pieces([big], true)[0] : undefined })} label="An open suitcase, full, with something that doesn’t fit" /></div>
     <H2>Pick a fix</H2><div class="fixes">{list.map(o => { const yes = on.includes(o.id); return <button type="button" class={`tap fix ${yes ? 'on' : ''}`} aria-pressed={yes} onClick={() => flip(o.id)}><span class="pic"><Art n={o.art} c={o.color} size={42} /></span><span class="text"><b>{o.title}</b><small>Frees {o.frees < 1 ? 'under 1' : Math.floor(o.frees + 0.05)} L{o.detail ? `. ${o.detail}` : ''}</small></span><Check on={yes} /></button>; })}</div></Screen>;
 }
@@ -215,7 +215,7 @@ export function Changes({ t }: { t: Trip }) {
 export function LearnedPage({ t }: { t: Trip }) {
   const { ps, s } = view(t), b = `/trip/${t.id}`, les = plan(s, t, cc()).lessons;
   const head = (l: Lesson) => { const n = l.key.startsWith('c:') ? l.name || l.key.slice(2) : tileName(l.key), q = l.l; return q.change === 'drop' ? `No ${bareName(l.key)}` : q.change === 'add' ? n : `${n}: ${q.qty}, not ${q.rec}`; };
-  return <Screen foot={<Main onClick={() => back(b + '/lists')}>Done</Main>}><BackTo to={b + '/lists'} label="Lists" /><H1>From your past trips</H1><Lead>What we changed because of how you really pack. Tap one to correct it.</Lead>
+  return <Screen foot={<Main onClick={() => back(b + '/lists')}>Done</Main>}><BackTo to={b + '/lists'} label="Lists" /><H1>From past trips</H1><Lead>What we changed because of how you really pack. Tap one to correct it.</Lead>
     {ps.map(p => { const mine = les.filter(l => l.pid === p.id); return mine.length > 0 && <><H2>{p.name}</H2><Card>{mine.map(l => { const k = KINDS[l.key]; return <Line pic={<Art n={k ? k.art : 'other'} c={k?.color} size={40} />} title={head(l)} sub={l.l.reason?.text} to={`/usuals?p=${p.id}&k=${encodeURIComponent(l.key)}&s=one`} end={<Go />} />; })}</Card></>; })}</Screen>;
 }
 

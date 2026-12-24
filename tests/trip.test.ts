@@ -24,7 +24,7 @@ it('a family’s first trip, and a second one that learned from it', async () =>
   shot('route'); const st = () => get().trips[0].stops; expect(st().length).toBe(3); expect(st().every(s => s.usual)).toBe(true); expect(st().reduce((a, s) => a + s.nights, 0)).toBe(9); expect(st().map(s => s.nights)).toEqual([3, 3, 3]);
   await tap('Next'); expect(title()).toBe('How should we pack?'); if (has('Laundry on the trip')) await tap('Laundry on the trip'); shot('style');
   await tap('Make our lists'); expect(title()).toBe('What does Nora always bring?'); await tap(/Makeup/); shot('always'); await tap('Next, Theo'); await tap(/pillow/i); await phoneBack(); expect(title()).toBe('What does Nora always bring?'); await tap('Next, Theo', 'Next, June', 'Next, Otis'); shot('always-kid'); await tap('Make our lists');
-  expect(location.hash).toMatch(/lists$/); shot('lists'); expect(row(trip(), 'Nora', 'makeup')).toBeTruthy(); expect(row(trip(), 'Theo', 'pillow')).toBeTruthy(); expect(has(/From your past trips/)).toBe(false);
+  expect(location.hash).toMatch(/lists$/); shot('lists'); expect(row(trip(), 'Nora', 'makeup')).toBeTruthy(); expect(row(trip(), 'Theo', 'pillow')).toBeTruthy(); expect(has(/From past trips/)).toBe(false);
   // Theo changes his list by hand: no pajamas, one more T-shirt.
   await tap(/^Open Theo’s list/); shot('list-theo');
   const tees = row(trip(), 'Theo', 'tee').qty, open1 = async (k: RegExp) => { if (!has(k)) for (const s of taps().filter(x => x.className.includes('sec'))) { if (!has(k)) { s.click(); await settle(); } } };
@@ -45,7 +45,7 @@ it('a family’s first trip, and a second one that learned from it', async () =>
   // Second trip, same places a year later.
   await tap(/^ \| Trips/); shot('trips-after'); await tap('Help me pack'); await tap('Next'); await tap('Next month'); while (!has(/April 8/)) await tap('Next month'); while (!/2028/.test(text())) await tap('Next month'); while (!has(/April 8/)) await tap('Next month'); await tap(/April 8/, /April 17/, 'Next');
   await tap(/Add your first stop/); await type('Town or city', 'Lisbon'); await new Promise(r => setTimeout(r, 320)); await settle(); await tap(/Lisbon/); await tap(/Beach/, /City/, 'Save Lisbon', 'Next', 'Laundry on the trip', 'Make our lists');
-  expect(location.hash).toMatch(/lists$/); shot('lists-2'); await tap(/From your past trips/); shot('learned'); const t2 = trip(1);
+  expect(location.hash).toMatch(/lists$/); shot('lists-2'); await tap(/From past trips/); shot('learned'); const t2 = trip(1);
   expect(text()).toContain('Theo'); expect(row(t2, 'Theo', 'pj')).toBeFalsy(); expect(row(t2, 'Theo', 'umbrella')).toBeTruthy(); expect(t2.items.some(i => i.name === 'Fishing rod' && i.pid === who('Theo'))).toBe(true); expect(row(t2, 'Nora', 'makeup')).toBeTruthy(); expect(row(t2, 'June', 'pj')).toBeTruthy();
   await tap(/No pajamas/i); shot('correct'); await tap('Always', 'Done'); await tap(/^ \| Trips/);
   shot('trips-2'); await tap(/^Open Portugal|^Open Lisbon/); if (has(/change/)) await tap(/change/); shot('changes');

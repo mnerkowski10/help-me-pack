@@ -76,7 +76,7 @@ export function wants(t: Trip, p: Person, home: Place | undefined, homeCC: strin
   add('shorts', shorts, [beach.length ? r('beach', `For the ${does(beach[0], 'beach') ? 'beach' : 'water'} in ${at(beach[0])}`) : r('sun', `Days reach ${D(warmest.hi)} in ${at(warmest)}`), wash]);
   const lightPants = smart + (mild ? rest : 0);
   add('pants', lightPants, [smart > 0 && (work.length ? r('work', `For work in ${at(work[0])}`) : dinner.length ? r('dinner', `For dinner in ${at(dinner[0])}`) : r('event', `For the event in ${at(event[0])}`)), mild && r('moon', `Warm nights, about ${D(coldest.lo)}`)]);
-  if (!mild) add('jeans', rest, [r(coldest.lo < 50 ? 'moon' : 'partsun', `For cool nights in ${at(coldest)}`), wash]);
+  if (!mild) add('jeans', rest, [coldest.hi < 45 ? r('moon', `For the cold in ${at(coldest)}`) : r(coldest.lo < 50 ? 'moon' : 'partsun', `For cool nights in ${at(coldest)}`), wash]);
 
   // ---- dress, swim, running
   if (dresses) add('dress', 1, [event.length ? r('event', `For the event in ${at(event[0])}`) : r('dinner', `For dinner in ${at(dinner[0])}`)]);

@@ -16,11 +16,13 @@ export function context(t: Trip): Ctx {
 const WEATHER = new Set(['tee', 'longtee', 'sweater', 'hoodie', 'baselayer', 'jeans', 'pants', 'shorts', 'leggings', 'skirt', 'dress', 'jacket', 'coat', 'sandals', 'warmhat', 'gloves', 'scarf', 'sunhat', 'sunglasses', 'umbrella', 'sunscreen']);
 /** Things you bring because of what you do there. */
 const ACTIVE = new Set(['swimsuit', 'trunks', 'goggles', 'sandals', 'boot', 'runclothes', 'runshoe', 'dress', 'dressshoe', 'shirt', 'laptop', 'snowpants', 'baselayer', 'sunhat', 'jacket']);
+/** Which of these people like is partly taste, so a trip in other weather still says something. */
+const TASTE = new Set(['jeans', 'pants', 'leggings', 'skirt']);
 const bell = (d: number, w: number) => Math.exp(-0.5 * (d / w) ** 2);
 /** How much one past trip says about this one, 0 to 1. */
 export function likeness(now: Ctx, then: Ctx, key: string): number {
   const years = Math.abs((Date.parse(now.start) || 0) - (Date.parse(then.start) || 0)) / 31557600000, recent = Math.pow(0.8, Math.min(6, years || 0));
-  const own = key.startsWith('c:'), sky = bell(now.hi - then.hi, 11) * bell(now.lo - then.lo, 13), weather = WEATHER.has(key) ? Math.max(0.02, sky) : own ? 0.5 + 0.5 * sky : 1;
+  const own = key.startsWith('c:'), sky = bell(now.hi - then.hi, 11) * bell(now.lo - then.lo, 13), wet = bell(now.rain - then.rain, 0.35), weather = key === 'umbrella' ? wet : WEATHER.has(key) ? Math.max(TASTE.has(key) && Math.abs(now.hi - then.hi) < 45 ? 0.25 : 0.02, sky) : own ? 0.5 + 0.5 * sky : 1;
   const length = Math.exp(-0.35 * Math.abs(Math.log(Math.max(1, now.days) / Math.max(1, then.days))));
   const both = now.acts.filter(a => then.acts.includes(a)).length, any = new Set([...now.acts, ...then.acts]).size, floor = ACTIVE.has(key) || own ? 0.55 : 0.85, doing = any ? floor + (1 - floor) * both / any : 1;
   const crew = now.with.join() === then.with.join() ? 1 : 0.85;

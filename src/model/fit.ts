@@ -82,8 +82,10 @@ export type Know = (b: Bag) => Learned | undefined;
 export const knowing = (s: Pick<State, 'trips'>, skip?: string): Know => b => learnedFor(s, b.people, skip);
 export const allFits = (trip: Pick<Trip, 'bags' | 'items'>, people: Person[], know?: Know) => trip.bags.map(b => bagFit(trip, b, people, know?.(b)));
 
-/** Rounded liters for people. A bag that won't close is never shown as having room. */
-export const shownUsed = (f: Fit) => f.state === 'over' ? Math.max(Math.round(f.used), f.bag.liters) : Math.round(f.used);
+/** It has room on paper, but bags like it didn't close before. */
+export const byPast = (f: Fit) => f.state === 'over' && f.share < 0.985;
+/** Rounded liters for people. A bag that won't close is never shown as having room, unless that comes from earlier trips. */
+export const shownUsed = (f: Fit) => f.state === 'over' && !byPast(f) ? Math.max(Math.round(f.used), f.bag.liters) : Math.round(f.used);
 export const up = (n: number) => Math.max(1, Math.ceil(n - 1e-6));
 export const down = (n: number) => Math.max(0, Math.floor(n + 1e-6));
 export const about = (n: number) => n < 0.75 ? 'less than 1 L' : `about ${Math.round(n)} L`;
