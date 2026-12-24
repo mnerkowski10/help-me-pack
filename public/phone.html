@@ -1,5 +1,9 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><title>Phone view</title>
-<style>body{margin:0;background:#888;display:flex;gap:16px;padding:8px}iframe{border:0;background:#fff}</style></head><body><script>
+<style>body{margin:0;background:#888;display:flex;flex-wrap:wrap;gap:16px;padding:8px}iframe{border:0;background:#fff}</style></head><body><script>
 // Shows the app at real phone sizes, for checking. phone.html?w=390&h=844#/trips
-const q=new URLSearchParams(location.search);for(const w of(q.get('w')||'390').split(',')){const f=document.createElement('iframe');f.title=w+' wide';f.width=w;f.height=q.get('h')||844;f.src='./index.html'+location.hash;document.body.append(f)}
+// Several pages at once: ?p=/trips,/usuals  Another day: ?today=2027-01-02
+const q=new URLSearchParams(location.search),day=q.get('today');
+for(const w of(q.get('w')||'390').split(','))for(const p of(q.get('p')||location.hash.slice(1)||'/').split(',')){
+const f=document.createElement('iframe');f.title=w+' wide '+p;f.width=w;f.height=q.get('h')||844;f.src='./index.html#'+p;document.body.append(f);
+const set=()=>{f.contentWindow.__today=day};if(day){set();const n=setInterval(set,1);f.onload=()=>{set();clearInterval(n)}}}
 </script></body></html>

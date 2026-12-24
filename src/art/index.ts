@@ -143,7 +143,7 @@ export function pieceArt(p: Placed): string {
 }
 
 type Box = { x: number; y: number; w: number; h: number };
-const TALL_: Record<Piece['k'], number> = { roll: 66, fold: 70, pouch: 40, sock: 26, shoe: 62 }, MOST: Record<Piece['k'], number> = { roll: 5, fold: 2, pouch: 3, sock: 6, shoe: 3 }, WIDE: Record<Piece['k'], number> = { roll: 34, fold: 84, pouch: 60, sock: 26, shoe: 52 };
+const TALL_: Record<Piece['k'], number> = { roll: 66, fold: 70, pouch: 40, sock: 26, shoe: 62 }, MOST: Record<Piece["k"], number> = { roll: 4, fold: 2, pouch: 3, sock: 6, shoe: 3 }, WIDE: Record<Piece['k'], number> = { roll: 34, fold: 84, pouch: 60, sock: 26, shoe: 52 };
 /** Packs pieces into rows from the top down, with shoes last so they sit by the wheels. Everything shrinks together when it's a lot. */
 export function layoutSide(pieces: Piece[], b: Box): Placed[] {
   const gap = 4, wide = b.w / 147, rows: Piece[][] = [];
