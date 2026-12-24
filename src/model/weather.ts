@@ -18,14 +18,27 @@ async function get(url: string, ms = 12000): Promise<any> {
 }
 const q = (o: Record<string, string | number>) => Object.entries(o).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&');
 
-export async function findPlaces(name: string): Promise<Place[]> {
-  const j = await get(`${GEO}?${q({ name, count: 8, language: 'en', format: 'json' })}`);
-  const out: Place[] = [];
+/** Small places that far more people visit than live in. */
+const FAMOUS = new Set(['Vail|Colorado', 'Aspen|Colorado', 'Breckenridge|Colorado', 'Telluride|Colorado', 'Estes Park|Colorado', 'Steamboat Springs|Colorado', 'Park City|Utah', 'Moab|Utah', 'Jackson|Wyoming', 'Big Sky|Montana', 'Whitefish|Montana', 'Sedona|Arizona', 'Key West|Florida', 'Destin|Florida', 'Bar Harbor|Maine', 'Provincetown|Massachusetts', 'Stowe|Vermont', 'Killington|Vermont', 'Lake Placid|New York', 'Mammoth Lakes|California', 'Carmel|California', 'Napa|California', 'Taos|New Mexico', 'Banff|Alberta', 'Whistler|British Columbia', 'Tulum|Quintana Roo', 'Zermatt|Valais', 'Interlaken|Bern', 'Positano|Campania', 'Zakopane|Lesser Poland']);
+export function kmApart(a: { lat?: number; lon?: number }, b: { lat?: number; lon?: number }): number {
+  if (a.lat === undefined || a.lon === undefined || b.lat === undefined || b.lon === undefined) return Infinity;
+  const r = Math.PI / 180, h = Math.sin((b.lat - a.lat) * r / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin((b.lon - a.lon) * r / 2) ** 2;
+  return 12742 * Math.asin(Math.sqrt(h));
+}
+/** Big, famous and nearby places first, so "Vail" from Denver is the ski town and "Paris" from anywhere is Paris. */
+export function rankPlaces(list: (Place & { capital?: boolean })[], typed: string, home?: Place): Place[] {
+  const plain = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), t = plain(typed.trim());
+  const score = (p: Place & { capital?: boolean }) => Math.log10((p.pop || 0) + 100) + (p.capital ? 1 : 0) + (FAMOUS.has(`${p.name}|${p.admin}`) ? 1.5 : 0) + (home?.cc && home.cc === p.cc ? 0.4 : 0) + (home ? 2 * Math.exp(-kmApart(home, p) / 500) : 0) + (plain(p.name) === t ? 1 : 0);
+  return list.map(p => ({ p, s: score(p) })).sort((a, b) => b.s - a.s).map(({ p: { capital, ...p } }) => p);
+}
+export async function findPlaces(name: string, home?: Place): Promise<Place[]> {
+  const j = await get(`${GEO}?${q({ name, count: 20, language: 'en', format: 'json' })}`);
+  const out: (Place & { capital?: boolean })[] = [];
   for (const r of j.results || []) {
-    const p: Place = { name: r.name, country: r.country, cc: r.country_code, admin: r.admin1, lat: r.latitude, lon: r.longitude, tz: r.timezone };
+    const p = { name: r.name, country: r.country, cc: r.country_code, admin: r.admin1, lat: r.latitude, lon: r.longitude, tz: r.timezone, elev: r.elevation, pop: r.population, capital: r.feature_code === 'PPLC' };
     if (!out.some(o => o.name === p.name && o.admin === p.admin && o.cc === p.cc)) out.push(p);
   }
-  return out;
+  return rankPlaces(out, name, home).slice(0, 8);
 }
 const mean = (a: number[]) => a.reduce((s, x) => s + x, 0) / a.length;
 
@@ -70,14 +83,16 @@ export async function realForecast(place: Place, from: string, to: string, now: 
 /** Picture for one day. */
 export function dayArt(d: Pick<DayWx, 'code' | 'wind' | 'hi'>): string {
   if ((d.code >= 71 && d.code <= 77) || d.code === 85 || d.code === 86) return 'snowing';
-  if (d.code >= 51) return 'rain';
+  if (d.code >= 51) return d.hi <= 2 ? 'sleet' : 'rain'; // near freezing it's a mix
   if (d.wind >= 35) return 'wind';
   return d.code <= 1 ? 'sun' : d.code === 2 ? 'partsun' : 'cloud';
 }
-export const ART_WORDS: Record<string, string> = { snowing: 'Snow', rain: 'Rain', wind: 'Windy', sun: 'Sunny', partsun: 'Partly sunny', cloud: 'Cloudy' };
+export const ART_WORDS: Record<string, string> = { snowing: 'Snow', sleet: 'Snow or rain', rain: 'Rain', wind: 'Windy', sun: 'Sunny', partsun: 'Partly sunny', cloud: 'Cloudy' };
 export function usualArt(u: Usual): string {
   if (u.snow >= 0.25) return 'snowing';
-  if (u.rain >= 0.4) return 'rain';
+  const cold = u.hi <= 3;
+  if (u.rain >= 0.4) return cold ? 'sleet' : 'rain';
+  if (cold) return u.rain >= 0.15 ? 'cloud' : 'sun';
   return u.rain >= 0.22 ? 'partsun' : 'sun';
 }
 export type Wx = { hi: number; lo: number; rain: number; snow: number; wind: number; real: boolean };

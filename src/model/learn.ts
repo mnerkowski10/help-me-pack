@@ -50,7 +50,8 @@ export function seen(s: State, pid: string, key: string, skip?: string, now = to
 
 const ALWAYS_KEEP = new Set(['passport', 'idcard']); // forgetting these ruins a trip, so they are never learned away
 const PRIOR = 1; // the rules count as one very similar trip, so a single odd trip can't take over
-export type Learned = { qty: number; rec: number; change: 'same' | 'less' | 'more' | 'drop' | 'add'; reason?: Reason; trips: number };
+const AMOUNT = 0.8; // amounts move a little sooner than dropping a thing altogether
+export type Learned = { qty: number; rec: number; change: 'same' | 'less' | 'more' | 'drop' | 'add'; reason?: Reason; trips: number; note?: Reason };
 const why = (text: string): Reason => ({ art: 'undo', text });
 const times = (n: number) => n === 1 ? 'on your last trip' : `on ${n} trips like this`;
 
@@ -73,15 +74,51 @@ export function learned(s: State, p: Person, key: string, rec: number, ctx: Ctx,
   const used = h.reduce((a, x) => a + (x.want > 0 ? x.w * (x.missed ? 3 : 1) : 0), 0), not = h.reduce((a, x) => a + (x.want > 0 ? 0 : x.w * (x.off ? 3 : 1)), 0), keep = (PRIOR + used) / (PRIOR + used + not);
   if (keep < 0.45 && !ALWAYS_KEEP.has(key) && !k?.everyday && !floor) return { qty: 0, rec, change: 'drop', trips: h.length, reason: why(last.off ? 'You took it off your last list' : !h.some(x => x.packed) ? 'You’ve been fine without it' : `You packed it ${h.filter(x => x.packed > 0).length === 1 ? 'once' : h.filter(x => x.packed > 0).length + ' times'} and didn’t use it`) };
   if (!k?.wearable && k) return same({ trips: h.length });
-  const R = h.filter(x => x.rec > 0), rate = (PRIOR + R.reduce((a, x) => a + x.w * x.want / x.rec, 0)) / (PRIOR + R.reduce((a, x) => a + x.w, 0)), raw = rec * rate;
+  const R = h.filter(x => x.rec > 0), rate = (AMOUNT + R.reduce((a, x) => a + x.w * x.want / x.rec, 0)) / (AMOUNT + R.reduce((a, x) => a + x.w, 0)), raw = rec * rate;
   let qty = rate < 1 ? Math.floor(raw + 0.5 - 1e-6) : Math.floor(raw + 0.5);
   qty = Math.max(1, Math.min(rec + 4, qty));
   if (k?.everyday && qty < rec - 1) qty = rec - 1; // clean underwear and socks never drop far
-  if (qty === rec) return same({ trips: h.length });
+  // Nothing changed yet, but say what we saw, so it never looks ignored.
+  if (qty === rec) return same({ trips: h.length, note: last.checked && last.packed > last.worn && last.packed > 0 ? why(last.worn ? `You wore ${last.worn} of ${last.packed} last time` : 'You didn’t wear it last time') : undefined });
   const P = R.length > 1 ? avg(R, x => x.packed) : last.packed, U = R.length > 1 ? avg(R, x => x.worn) : last.worn;
   void sum; void W;
   const text = last.missed && qty > rec ? `You ran short of ${name} last time` : U < P ? (R.length > 1 ? `You usually pack ${P} and wear ${U}` : `Last time you packed ${P} and wore ${U}`) : qty > rec ? (R.length > 1 ? `You usually take ${P}` : `You took ${P} last time`) : `You took ${P} last time, and it was enough`;
   return { qty, rec, change: qty < rec ? 'less' : 'more', trips: R.length, reason: why(text) };
+}
+
+// ---------- things that stand in for each other ----------
+/** Jeans, light pants and leggings do the same job. If one stays in the bag while another gets worn, the worn one takes its place. */
+export const TEAMS: { kinds: string[]; name: string; whole: boolean }[] = [{ kinds: ['jeans', 'pants', 'leggings', 'skirt'], name: 'bottoms', whole: true }, { kinds: ['sweater', 'hoodie'], name: 'warm layers', whole: false }];
+const these = (k: string) => bareName(k) + (KINDS[k].tile || k === 'sweater' || k === 'hoodie' || k === 'skirt' ? '' : 's');
+export function teamed(s: State, p: Person, team: typeof TEAMS[number], rules: Record<string, number>, ctx: Ctx, skip?: string, now?: string): Record<string, Learned> {
+  const kinds = team.kinds, rec = (k: string) => rules[k] || 0, T = kinds.reduce((a, k) => a + rec(k), 0), pin = (k: string) => p.pins?.[k], out: Record<string, Learned> = {};
+  if (!T) return out;
+  const H = Object.fromEntries(kinds.map(k => [k, seen(s, p.id, k, skip, now).slice(0, 8).map(x => ({ ...x, w: x.sure * likeness(ctx, context(x.trip), k) })).filter(x => x.w > 0.04)]));
+  const worn = (k: string) => H[k].reduce((a, x) => a + (x.want > 0 ? x.w * (x.missed ? 3 : 1) : 0), 0), left = (k: string) => H[k].reduce((a, x) => a + (x.want > 0 ? 0 : x.w * (x.off ? 3 : 1)), 0);
+  const plan: Record<string, number> = Object.fromEntries(kinds.map(k => [k, rec(k)])), text: Record<string, string> = {};
+  // How many in all: what they wore of the whole group, against what the rules asked for.
+  const trips = [...new Set(kinds.flatMap(k => H[k].map(x => x.trip.id)))].map(id => { const xs = kinds.flatMap(k => H[k].filter(x => x.trip.id === id)); return { w: Math.max(...xs.map(x => x.w)), rec: xs.reduce((a, x) => a + x.rec, 0), want: xs.reduce((a, x) => a + x.want, 0), packed: xs.reduce((a, x) => a + x.packed, 0), worn: xs.reduce((a, x) => a + x.worn, 0) }; }).filter(x => x.rec > 0);
+  if (!team.whole) { for (const k of kinds) if (rec(k)) { const l = learned(s, p, k, rec(k), ctx, skip, now); plan[k] = l.qty; if (l.reason && l.qty !== rec(k)) text[k] = l.reason.text; } }
+  else if (trips.length) {
+    const rate = (AMOUNT + trips.reduce((a, x) => a + x.w * x.want / x.rec, 0)) / (AMOUNT + trips.reduce((a, x) => a + x.w, 0)), raw = T * rate, all = Math.max(1, Math.min(T + 3, rate < 1 ? Math.floor(raw + 0.5 - 1e-6) : Math.floor(raw + 0.5)));
+    for (let n = T; n > all; n--) { const k = kinds.filter(x => plan[x] > 0 && pin(x) !== 'always').sort((a, b) => (left(b) - worn(b)) - (left(a) - worn(a)) || plan[b] - plan[a])[0]; if (!k) break; plan[k]--; const h = H[k].filter(x => x.packed > 0); text[k] = h.length && h[0].worn < h[0].packed ? `Last time you packed ${h[0].packed} and wore ${h[0].worn}` : `You wore ${trips[0].worn} of ${trips[0].packed} pants and skirts last time`.replace('pants and skirts', 'bottoms'); }
+    for (let n = T; n < all; n++) { const k = [...kinds].filter(x => pin(x) !== 'never').sort((a, b) => worn(b) - worn(a))[0]; plan[k]++; text[k] = `You took ${H[k][0]?.packed || plan[k]} last time`; }
+  }
+  for (const b of kinds) {
+    if (!plan[b] || pin(b) === 'always') continue;
+    const g = kinds.filter(k => k !== b && pin(k) !== 'never' && (worn(k) > left(k) || pin(k) === 'always')).sort((x, y) => worn(y) - worn(x))[0], out1 = pin(b) === 'never';
+    const to = g || (out1 ? kinds.find(k => k !== b && pin(k) !== 'never') : undefined), n = out1 ? plan[b] : g && left(b) > worn(b) ? Math.min(plan[b], Math.round(plan[b] * left(b) / (0.7 + left(b)))) : 0;
+    if (out1) text[b] = 'You said never to pack it';
+    if (!n || !to) { if (out1) plan[b] = 0; continue; }
+    plan[b] -= n; plan[to] += n;
+    if (!out1) { text[b] = `You didn’t wear ${KINDS[b].tile ? 'them' : 'it'} last time`; text[to] = `You wore ${KINDS[to].tile ? 'these' : 'this'} and not the ${these(b)}`; } else text[to] = `In place of the ${these(b)}`;
+  }
+  for (const k of kinds) if (pin(k) === 'always' && !plan[k] && rec(k)) plan[k] = 1;
+  for (const k of kinds) if (rec(k) || plan[k]) {
+    const q = plan[k], r0 = rec(k), h = H[k], last = h[0];
+    out[k] = { qty: q, rec: r0, change: q === r0 ? 'same' : !q ? 'drop' : !r0 ? 'add' : q < r0 ? 'less' : 'more', trips: h.length, reason: q !== r0 ? why(text[k] || 'From your past trips') : undefined, note: q === r0 && last?.checked && last.packed > last.worn ? why(last.worn ? `You wore ${last.worn} of ${last.packed} last time` : 'You didn’t wear it last time') : undefined };
+  }
+  return out;
 }
 const avg = (a: Seen[], f: (x: Seen) => number) => Math.round(a.reduce((s, x) => s + f(x), 0) / a.length);
 /** Weight of similar trips where this thing was not brought. */

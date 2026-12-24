@@ -5,14 +5,15 @@ import { allFits, bad, bagFit, chartSize, down, learnedFor, liters, marks, shown
 import { applyChanges, changes, makeLists, onlyLearned, outfits, plan, suggest, syncPeople } from '../src/model/list';
 import { applyFix, options, together, undoFix } from '../src/model/fixes';
 import { context, learned, usuals } from '../src/model/learn';
-import { balance, checkable, live, nightsLeft, stopDates, tripDays, tripName } from '../src/model/trip';
+import { balance, checkable, live, nightsLeft, stopDates, tripDays, tripName, whereIs } from '../src/model/trip';
 import { decode, encode, makeCopy, refit } from '../src/model/share';
 import { googleLink, icsFile, momentKey, reminderAt } from '../src/model/reminder';
-import { rainWords, summarize, usualWeather, dayArt, stopWx } from '../src/model/weather';
+import { rainWords, rankPlaces, summarize, usualArt, usualWeather, dayArt, stopWx } from '../src/model/weather';
 import { needsAdapter } from '../src/data/plugs';
 import { hasArt } from '../src/art';
 import { outfitsFor, tips } from '../src/model/wear';
 import { addDays, between, clock, range, months } from '../src/model/dates';
+import { sceneKind } from '../src/model/scene';
 import type { State, Trip } from '../src/model/types';
 
 const get = (t: Trip, id: string) => t.items.find(i => i.id === id);
@@ -207,6 +208,19 @@ describe('learning', () => {
     const s = { ...n.s, trips: n.s.trips.map(t => t.id === 'a' ? { ...t, status: 'done' as const, finished: Date.now(), reviewed: t.people, items: t.items.map(i => i.id === 't:tee' ? { ...i, unworn: i.qty - 1 } : i) } : t) }; expect(changes(s, n.t).some(c => c.id === 't:tee' && c.kind === 'less')).toBe(true); expect(onlyLearned(s, n.t)).toBe(true);
   });
   it('what was dropped stays dropped while nobody asks for it', () => { const d = (id: string, start: string): Past => ({ id, start, hi: 70, lo: 55, acts: ['dinner'], unworn: { 'n:dress': 1 } }), s = live1([d('a', '2024-03-01'), d('b', '2024-06-01'), d('c', '2024-09-01'), d('d', '2025-06-01'), d('e', '2026-03-01'), d('f', '2026-12-01')]); expect(next1(s, 5, 70, 55, ['dinner']).q('n:dress')).toBe(0); const m = { ...s, trips: s.trips.map(t => t.id === 'f' ? { ...t, missed: [{ pid: 'n', key: 'dress' }] } : t) }; expect(next1(m, 5, 70, 55, ['dinner']).q('n:dress')).toBe(1); });
+  const sumB = (n: ReturnType<typeof next1>, p: string) => ['jeans', 'pants', 'leggings', 'skirt'].reduce((a, k) => a + n.q(p + ':' + k), 0);
+  it('the pants they wore take the place of the jeans they didn’t', () => {
+    const one: Past = { id: 'a', start: '2026-12-01', days: 7, hi: 45, lo: 30, acts: ['city', 'dinner'], unworn: { 't:jeans': 9 } }, s = live1([one]), b = blank(7, 34, 24), n = next1(s, 7, 34, 24);
+    expect(get(s.trips[0], 't:pants')!.qty).toBeGreaterThan(0); expect(b.q('t:pants')).toBe(0); expect(b.q('t:jeans')).toBe(2);
+    expect(n.q('t:pants')).toBeGreaterThan(0); expect(n.q('t:jeans')).toBeLessThan(2); expect(sumB(n, 't')).toBeGreaterThan(0); expect(sumB(n, 't')).toBeLessThanOrEqual(2); expect(n.why('t:pants')).toBe('You wore these and not the jeans'); expect(plan(n.s, n.t).lessons.find(l => l.pid === 't' && l.key === 'jeans')!.l.reason!.text).toBe('You didn’t wear them last time');
+    const two = next1(live1([{ ...one, id: 'z', start: '2026-10-20' }, one]), 7, 34, 24); expect(two.q('t:jeans')).toBeLessThanOrEqual(1); expect(two.q('t:pants')).toBeGreaterThanOrEqual(two.q('t:jeans'));
+  });
+  it('one of two sweaters left unworn is noticed, in the number or in words', () => {
+    const n = next1(live1([{ id: 'a', start: '2026-12-01', days: 7, hi: 40, lo: 25, unworn: { 't:sweater': 1 } }]), 7, 38, 24); expect(blank(7, 38, 24).q('t:sweater')).toBe(2); expect(n.q('t:sweater')).toBe(1); expect(n.why('t:sweater')).toBe('Last time you packed 2 and wore 1');
+    const far = next1(live1([{ id: 'a', start: '2024-12-05', days: 9, hi: 44, lo: 32, unworn: { 't:sweater': 1 } }]), 9, 34, 22); expect(far.q('t:sweater')).toBe(2); expect(get(far.t, 't:sweater')!.reasons.some(r => /wore 1 of 2/.test(r.text))).toBe(true);
+  });
+  it('never leaves anyone without something for their legs', () => { for (const pins of [{ jeans: 'never' }, { pants: 'never' }, { jeans: 'never', pants: 'never' }] as any[]) for (const acts of [['city'], ['dinner']]) { const s0 = { ...state([]), people: state([]).people.map(p => ({ ...p, pins })) }, n = next1(s0, 7, 50, 38, acts); expect(sumB(n, 't') + n.q('t:shorts'), JSON.stringify(pins)).toBeGreaterThan(0); if (pins.jeans) expect(n.q('t:jeans')).toBe(0); if (pins.pants) expect(n.q('t:pants')).toBe(0); } });
+  it('someone who brings leggings along gets them back without a bigger pile', () => { const s = live1([{ id: 'a', start: '2026-12-01', days: 9, hi: 60, lo: 45, edit: { 'n:leggings': 1 } }]), n = next1(s, 9, 60, 45); expect(n.q('n:leggings')).toBe(1); expect(sumB(n, 'n')).toBeLessThanOrEqual(sumB(blank(9, 60, 45), 'n') + 1); });
   it('settles down: following the list exactly changes nothing', () => { const h = ['2026-02-01', '2026-05-01', '2026-08-01', '2026-11-01'].map((start, i): Past => ({ id: 'q' + i, start, hi: 68, lo: 52 })), n = next1(live1(h), 5, 68, 52), b = blank(5, 68, 52); expect(n.t.items.map(i => i.id + i.qty)).toEqual(b.t.items.map(i => i.id + i.qty)); expect(plan(n.s, n.t).lessons).toEqual([]); });
   it('keeps to what they wear instead of drifting lower every trip', () => { let q = 99; const hist: Past[] = []; for (let i = 0; i < 6; i++) { hist.push({ id: 'z' + i, start: addDays('2025-10-01', i * 80), days: 8, hi: 75, lo: 60 }); const s = live1(hist.map(h => ({ ...h }))), n = s.trips.map(t => ({ ...t, items: t.items.map(x => x.id === 't:tee' ? { ...x, unworn: Math.max(0, x.qty - 4) } : x) })); q = next1({ ...s, trips: n }, 8, 75, 60).q('t:tee'); } expect(q).toBeGreaterThanOrEqual(4); expect(q).toBeLessThanOrEqual(5); });
   it('shows it all on the usuals page', () => { const s = live1([{ id: 'a', start: '2026-12-01', days: 8, hi: 75, lo: 60, unworn: { 't:tee': 2 }, own: { Snorkel: 't' } }]), u = usuals(s, s.people[1]), tee = u.find(x => x.key === 'tee')!; expect(tee.worn).toBe(tee.packed - 2); expect(tee.next).toBeGreaterThan(0); expect(tee.said).toMatch(/wore/); expect(u.find(x => x.key === 'c:snorkel')).toMatchObject({ name: 'Snorkel', next: 1 }); expect(context(s.trips[0]).days).toBe(8); expect(learned(s, s.people[1], 'tee', 7, context(s.trips[0])).qty).toBeLessThan(7); });
@@ -234,6 +248,19 @@ describe('sharing', () => {
   it('refits to fewer days', () => { const r = refit([{ kind: 'tee', qty: 6 }, { kind: 'boot', qty: 1 }], 10, 5); expect(r[0].qty).toBe(3); expect(r[1].qty).toBe(1); });
 });
 
+describe('places', () => {
+  const P = (name: string, admin: string, cc: string, lat: number, lon: number, pop: number, capital = false) => ({ name, admin, cc, country: cc, lat, lon, pop, capital }), first = (l: any[], t: string, h?: any) => { const p = rankPlaces(l, t, h)[0]; return p.admin; };
+  const denver = P('Denver', 'Colorado', 'US', 39.74, -104.98, 715000), boston = P('Boston', 'Massachusetts', 'US', 42.36, -71.06, 650000);
+  it('puts the ski town first, from Denver, Boston or nowhere', () => { const l = [P('Vail', 'Arizona', 'US', 32.05, -110.71, 10208), P('Vail', 'Iowa', 'US', 42.06, -95.2, 430), P('Vail', 'Colorado', 'US', 39.64, -106.37, 5483)]; for (const h of [denver, boston, undefined]) expect(first(l, 'Vail', h)).toBe('Colorado'); });
+  it('keeps the famous city ahead of its small namesakes', () => { for (const h of [denver, boston, undefined]) { expect(first([P('Lisbon', 'Maine', 'US', 44.03, -70.1, 9000), P('Lisbon', 'Lisbon District', 'PT', 38.72, -9.13, 517802, true)], 'lisbon', h)).toBe('Lisbon District'); expect(first([P('Paris', 'Texas', 'US', 33.66, -95.55, 24800), P('Paris', 'Île-de-France', 'FR', 48.85, 2.35, 2138551, true)], 'Paris', h)).toBe('Île-de-France'); expect(first([P('Warsaw', 'Indiana', 'US', 41.24, -85.85, 14900), P('Warsaw', 'Masovian', 'PL', 52.23, 21.01, 1702139, true)], 'Warsaw', h)).toBe('Masovian'); } });
+  it('says which town it is', () => { expect(whereIs(denver as any, boston as any)).toBe('Colorado'); expect(whereIs(P('Porto', 'Porto', 'PT', 41, -8, 1) as any, boston as any)).toBe('PT'); });
+});
+describe('winter', () => {
+  const st = (hi: number, acts: any[], o: any = {}, u: any = {}) => ({ ...stop('w', 'Warsaw', 4, acts, { ...wx(hi, hi - 10, 0.45), ...u }, 'PL', 'Poland'), place: { name: 'Warsaw', cc: 'PL', country: 'Poland', pop: 1700000, elev: 113, ...o } });
+  it('draws a winter city, and mountains only for mountains', () => { expect(sceneKind(st(34, ['city']))).toBe('winter'); expect(sceneKind(st(34, []))).toBe('winter'); expect(sceneKind(st(30, ['snow'], { pop: 5000, elev: 2500 }))).toBe('snow'); expect(sceneKind(st(70, ['city']))).toBe('city'); });
+  it('shows snow or a mix near freezing, never plain rain', () => { expect(usualArt(st(34, []).usual!)).toBe('sleet'); expect(usualArt({ ...st(34, []).usual!, snow: 0.3 })).toBe('snowing'); expect(usualArt(st(60, []).usual!)).toBe('rain'); expect(dayArt({ code: 63, wind: 5, hi: 1 })).toBe('sleet'); expect(hasArt('sleet')).toBe(true); });
+  it('says snow is likely only when the weather says so', () => { const say = (hi: number, snow = 0) => { const x = st(hi, ['snow'], {}, { snow }); return tips(x, stopWx(x)!, 'F').list.map(l => l.text).join(' '); }; expect(say(63)).not.toMatch(/Snow is likely/); expect(say(63)).toMatch(/won’t last/); expect(say(30, 0.4)).toMatch(/Snow is likely/); });
+});
 describe('weather', () => {
   it('averages the years and counts wet days', () => { const u = summarize([{ temperature_2m_max: [20, 22, null], temperature_2m_min: [10, 12, null], precipitation_sum: [0, 5, null], snowfall_sum: [0, 0], wind_speed_10m_max: [10, 20] }]); expect(u).toMatchObject({ hi: 21, lo: 11, rain: 0.5 }); expect(() => summarize([{ temperature_2m_max: [] }])).toThrow(); });
   it('asks only for days the archive has', async () => {

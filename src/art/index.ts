@@ -56,6 +56,7 @@ const MORE: Record<string, (c: P2) => string> = {
   event: () => `<path d="M13 8h17l-2 18a6.500 6.500 0 0 1-13 0z" fill="#FFF2CC" stroke="#D99A00" stroke-width="2.5" stroke-linejoin="round"/><path d="M14.500 18h14l-1 8a6 6 0 0 1-12 0z" fill="#FFC42E"/><path d="M21.500 33v18M14 53h15" stroke="#D99A00" stroke-width="3" stroke-linecap="round"/><path d="M36 11l17 3-5 17a6.500 6.500 0 0 1-12.700-2.200z" fill="#FFF2CC" stroke="#D99A00" stroke-width="2.5" stroke-linejoin="round"/><path d="M36 20l14 2.500-2.300 8a6 6 0 0 1-11.500-2z" fill="#FFC42E"/><path d="M40.500 35l-3 18M30.500 54l14 2.500" stroke="#D99A00" stroke-width="3" stroke-linecap="round"/><path d="M33 3v5M27 4l2 4M40 4l-2 4" stroke="#E8604C" stroke-width="2.5" stroke-linecap="round"/>`,
   // weather
   snowing: () => `<path d="M18 40a10.500 10.500 0 0 1 0-21 15 15 0 0 1 29 1 10 10 0 0 1 0 20z" fill="#8FA3B8"/><g stroke="#6399F6" stroke-width="3" stroke-linecap="round"><path d="M18 47v9M14 49.300l8 4.400M22 49.300l-8 4.400"/><path d="M33 47v9M29 49.300l8 4.400M37 49.300l-8 4.400"/><path d="M48 47v9M44 49.300l8 4.400M52 49.300l-8 4.400"/></g>`,
+  sleet: () => `<path d="M18 40a10.500 10.500 0 0 1 0-21 15 15 0 0 1 29 1 10 10 0 0 1 0 20z" fill="#8FA3B8"/><path d="M33 46l-3 9" stroke="#3D7BF0" stroke-width="4" stroke-linecap="round"/><g stroke="#6399F6" stroke-width="3" stroke-linecap="round"><path d="M18 47v9M14 49.300l8 4.400M22 49.300l-8 4.400"/><path d="M48 47v9M44 49.300l8 4.400M52 49.300l-8 4.400"/></g>`,
   cloud: () => `<path d="M18 47a12.500 12.500 0 0 1 0-25 17 17 0 0 1 33 2 11.500 11.500 0 0 1-2 23z" fill="#A9B9C8"/>`,
   moon: () => (ART as any).moon, pills: () => (ART as any).pills, teddy: () => (ART as any).teddy
 };
@@ -206,15 +207,17 @@ const GENERIC: Record<string, string> = {
   snow: `<rect width="342" height="150" fill="#DCE9F2"/><path d="M0 128L92 34l54 60 46-56 150 96v16H0z" fill="#8FA3B8"/><path d="M92 34l30 34-14-4-12 12-14-10-14 6zM192 38l40 26-14 0-10 10-16-10-14 8z" fill="#fff"/><path d="M0 116c70-24 130-16 190-4s110 4 152-8v46H0z" fill="#fff"/><path d="M52 126l13-42 13 42zM270 122l14-44 14 44z" fill="#3E7A56"/><path d="M58 106l7-22 7 22-7-4zM276 102l8-24 8 24-8-5z" fill="#fff"/><g stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="M30 26v10M25 31h10M160 16v10M155 21h10M300 26v10M295 31h10M246 14v8M242 18h8"/></g>`,
   town: `<rect width="342" height="150" fill="#D4EBF7"/><circle cx="288" cy="34" r="16" fill="#FFD75E"/><path d="M0 100c70-34 130-30 200-12s110 6 142-8v70H0z" fill="#9CC088"/><path d="M0 124c100-20 210-8 342-14v40H0z" fill="#7FA66B"/><rect x="78" y="72" width="52" height="48" fill="#FBE3B0"/><path d="M72 74l32-26 32 26z" fill="#D2664A"/><rect x="97" y="94" width="14" height="26" fill="#A8714A"/><rect x="146" y="82" width="46" height="38" fill="#F4B8A8"/><path d="M140 84l29-22 29 22z" fill="#5B7894"/><rect x="162" y="98" width="13" height="13" fill="#fff"/><rect x="208" y="58" width="22" height="62" fill="#E9EEF3"/><path d="M204 60l15-30 15 30z" fill="#D2664A"/><circle cx="219" cy="72" r="5" fill="#36507A"/><path d="M36 122l14-42 14 42zM250 120l13-38 13 38z" fill="#3E7A56"/>`
 };
+/** The same city in winter: pale sky, snow on the roofs and the street. */
+GENERIC.winter = GENERIC.city.replace('#CDE7F6', '#DCE6EE').replace(/<circle cx="286"[^>]*>/, '').replace(/<rect y="124"[\s\S]*$/, '') + [[18, 62, 40], [62, 38, 36], [104, 72, 46], [154, 26, 38], [198, 56, 44], [246, 80, 38], [288, 66, 40]].map(([x, y, w]) => `<path d="M${x - 2} ${y + 6}v-5a5 5 0 0 1 5-5h${w - 6}a5 5 0 0 1 5 5v5q-${w / 4} 6-${w / 2} 0t-${w / 2 + 2} 0z" fill="#fff"/>`).join('') + `<path d="M0 124c60-8 110-2 171 0s110 4 171-4v30H0z" fill="#fff"/><path d="M0 140c80-8 200 4 342-6v16H0z" fill="#DCE6EE"/><g stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="M34 26v10M29 31h10M134 20v10M129 25h10M222 22v10M217 27h10M310 26v10M305 31h10M268 50v8M264 54h8"/></g>`;
 const NAMED: Record<string, string> = { lisbon: 'Lisbon', porto: 'Porto' };
-export type SceneKind = 'coast' | 'city' | 'mountains' | 'snow' | 'town';
+export type SceneKind = 'winter' | 'coast' | 'city' | 'mountains' | 'snow' | 'town';
 export function sceneFor(placeName: string, countryCode: string | undefined, kind: SceneKind): string {
   const named = countryCode === 'PT' ? NAMED[placeName.toLowerCase()] : undefined;
   return named ? (PLACES as any)[named] : GENERIC[kind];
 }
 /** Round place picture for the route line. */
 export function sticker(inner: string, kind: SceneKind, size = 56): Drawing {
-  const k = id('st'), r = 44, s = (r * 2) / 150, dx = kind === 'coast' ? -40 : kind === 'city' ? -4 : 0;
+  const k = id('st'), r = 44, s = (r * 2) / 150, dx = kind === 'coast' ? -40 : kind === 'city' || kind === 'winter' ? -4 : 0;
   return { vb: '-52 -52 104 104', w: size, h: size, inner: `<circle r="${r + 6}" fill="#FFFFFF"/><clipPath id="${k}"><circle r="${r}"/></clipPath><g clip-path="url(#${k})"><g transform="translate(${-171 * s + dx} ${-r}) scale(${s})">${inner}</g></g>` };
 }
 Object.assign(ITEMS, {

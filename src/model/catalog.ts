@@ -27,7 +27,7 @@ export const KINDS: Record<string, Kind> = {
   briefs: k('pair of underwear', 'pairs of underwear', 'briefs', 'pink', 'Underwear', { piece: 'sock', per: 3, guide: 'socks', wearable: true, tile: 'Underwear', everyday: true }),
   bra: k('bra', 'bras', 'bra', 'grey', 'Underwear', { piece: 'pouch', per: 3, wearable: true }),
   socks: k('pair of socks', 'pairs of socks', 'socks', 'grey', 'Underwear', { piece: 'sock', per: 2, guide: 'socks', wearable: true, tile: 'Socks', everyday: true }),
-  pj: k('pair of pajamas', 'pairs of pajamas', 'pj', 'yellow', 'Underwear', { piece: 'fold', wearable: true, tile: 'Pajamas' }),
+  pj: k('pair of pajamas', 'pairs of pajamas', 'pj', 'lilac', 'Underwear', { piece: 'fold', wearable: true, tile: 'Pajamas' }),
   jacket: k('rain jacket', 'rain jackets', 'jacket', 'yellow', 'Coat, shoes', { piece: 'fold', wearable: true }),
   coat: k('warm coat', 'warm coats', 'coat', 'navy', 'Coat, shoes', { piece: 'fold', wearable: true }),
   sneaker: k('pair of walking shoes', 'pairs of walking shoes', 'sneaker', 'navy', 'Coat, shoes', { piece: 'shoe', wearable: true, tile: 'Walking shoes' }),

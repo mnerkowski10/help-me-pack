@@ -25,7 +25,7 @@ const s_ = (n: number) => n === 1 ? '' : 's';
 
 function Hub({ t, on }: { t: Trip; on: 'Trip' | 'Lists' | 'Bags' }) {
   const b = `/trip/${t.id}`;
-  return <><div class="top hub"><button type="button" class="tap back" aria-label="Back to Trips" onClick={() => back('/trips')}><Icon n="back" c={WHITE} /></button><H1>{tripName(t)}</H1>
+  return <><div class="top hub"><button type="button" class="tap back" aria-label="Back to Trips" onClick={() => back('/trips')}><Icon n="back" c={WHITE} /></button><H1 cls={tripName(t).length > 13 ? 'long' : ''}>{tripName(t)}</H1>
     {on === 'Lists' ? <Tap to={`${b}/share`} cls="chipbtn" label="Share a list"><Icon n="share" size={20} c={WHITE} /><span>Share</span></Tap> : <span class="count">{countdown(t, now())}</span>}</div>
     <nav class="hubtabs" aria-label="This trip">{([['Trip', b], ['Lists', b + '/lists'], ['Bags', b + '/bags']] as const).map(([l, h]) => <Tap to={h} replace cls={l === on ? 'on' : ''} current={l === on}><span>{l}</span></Tap>)}</nav></>;
 }
@@ -49,7 +49,7 @@ export function TripPage({ t, r }: { t: Trip; r: Route }) {
   const sheet = r.q.s, del = () => { set(s => ({ ...s, trips: s.trips.filter(x => x.id !== t.id) })); go('/trips', true); };
   return <><Screen><Hub t={t} on="Trip" />{banner}
     {v.over && imp > 0 && soon(t) && !ch.length && <Tap to={`${b}/leave`} cls="strip"><Bell on size={22} c="#FFC42E" /><span>{imp} important thing{s_(imp)} still to pack</span><Go c={DIM} /></Tap>}
-    <div class="route"><End n={modeIcon(t.mode)} l={`Leave ${v.s.home?.name || 'home'}`} r={(w === 'today' ? 'Today' : withDay(t.start!)) + ', ' + clock(t.leaveTime)} />
+    <div class="route"><End n={modeIcon(t.mode)} l={`Leave ${v.s.home?.name || 'home'}`} r={(w === 'today' ? 'Today' : short(t.start!)) + ', ' + clock(t.leaveTime)} />
       {t.stops.map(s => { const x = stopWx(s, stopDates(t, s)?.days), d = x?.real && s.usual && s.usual.from === 'history' ? toF(x.hi) - toF(s.usual.hi) : 0; return <StopCard t={t} stop={s} to={`${b}/wear/${s.id}`} tag="What to wear" sub={d <= -5 ? 'cooler' : d >= 5 ? 'warmer' : undefined} />; })}
       <End n="home" l="Home again" r={withDay(t.end!)} /></div>
     <Tap to={`${b}?s=edit`} cls="strip"><Icon n="edit" size={22} c={WHITE} /><span>Change this trip</span><Go c={DIM} /></Tap></Screen>
@@ -74,9 +74,9 @@ export function Lists({ t }: { t: Trip }) {
   const les = t.copied ? 0 : plan(s, t, cc()).lessons.filter(l => l.l.trips > 0).length;
   return <Screen foot={foot}><Hub t={t} on="Lists" />
     {ch.length > 0 && <Tap to={`${b}/changes`} cls="strip"><Art n="partsun" size={28} /><span>{ch.length} change{s_(ch.length)} to look at</span><Go c={DIM} /></Tap>}
+    {les > 0 && <Tap to={`${b}/learned`} cls="strip learned"><Icon n="usual" size={26} c={WHITE} /><span>From your past trips</span><em>{les} thing{s_(les)}</em><Go c={DIM} /></Tap>}
     <Card cls={`matrix n${cols.length}`}><div class="mrow head"><h2>Left to pack</h2>{cols.map(p => <Tap to={`${b}/list/${p.id}`} cls="mcol" label={`Open ${own(p.name)} list`}><Case look={{ type: 'carryon', colors: [p.color] }} h={36} /><span>{p.name}</span></Tap>)}</div>
       {gs.map(g => <div class="mrow"><Art n={GROUP_ART[g][0]} c={GROUP_ART[g][1]} size={28} /><b>{g}</b>{cols.map(p => { const it = all.filter(i => i.pid === p.id && groupOf(i) === g), n = it.filter(i => !i.packed).length; return it.length ? <Tap to={`${b}/list/${p.id}?open=${encodeURIComponent(g)}`} cls="mcell" label={`${p.name}, ${g}: ${n ? n + ' left' : 'all packed'}`}><i class={n ? '' : 'done'} style={n ? undefined : { background: `var(--${p.color})`, borderColor: `var(--${p.color})` }}>{n || <Icon n="check" size={20} w={3.2} />}</i></Tap> : <span class="mcell none" />; })}</div>)}</Card>
-    {les > 0 && <Tap to={`${b}/learned`} cls="strip"><Icon n="usual" size={26} c={WHITE} /><span>From your past trips</span><em>{les} thing{s_(les)}</em><Go c={DIM} /></Tap>}
     <Tap to={`${b}/shared`} cls="strip"><Art n="sunscreen" size={32} /><span>One for everyone</span><em>{sc.done} of {sc.all}</em><Go c={DIM} /></Tap></Screen>;
 }
 export const groupOf = (i: Item): Group => i.where === 'day' ? 'Day bag' : i.custom ? i.custom.group : KINDS[i.kind].group === 'Day bag' ? 'Extras' : KINDS[i.kind].group;

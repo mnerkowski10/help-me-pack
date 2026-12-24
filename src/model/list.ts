@@ -1,11 +1,11 @@
 // Works out what each person should bring. Every number here has a reason the app can show.
 import type { Activity, Item, Person, Place, Reason, State, Style, Trip } from './types';
-import { KINDS, SHARED, isKid } from './catalog';
+import { KINDS, SHARED, isKid, tileName } from './catalog';
 import { ageNow, people as tripPeople, stopDates, tripDays } from './trip';
 import { deg } from './weather';
 import { monthName, today } from './dates';
 import { needsAdapter } from '../data/plugs';
-import { context, extras, learned, type Learned } from './learn';
+import { TEAMS, context, extras, learned, teamed, type Learned } from './learn';
 import { legs, type Leg } from './legs';
 import { allFits, bagFit } from './fit';
 
@@ -149,9 +149,9 @@ export function sharedWants(t: Trip, ps: Person[]): Want[] {
   return out;
 }
 
-const itemOf = (pid: string, w: Want, rec: number, qty: number, more: Reason[]): Item => {
+const itemOf = (pid: string, w: Want, rec: number, qty: number, more: Reason[], note?: Reason): Item => {
   const k = KINDS[w.kind];
-  return { id: `${pid}:${w.kind}`, pid, kind: w.kind, qty, base: qty, rec, where: w.where || (k.group === 'Day bag' ? 'day' : 'bag'), packed: false, important: k.important || undefined, last: k.last || undefined, reasons: [...more, ...w.reasons] };
+  return { id: `${pid}:${w.kind}`, pid, kind: w.kind, qty, base: qty, rec, where: w.where || (k.group === 'Day bag' ? 'day' : 'bag'), packed: false, important: k.important || undefined, last: k.last || undefined, reasons: [...more, ...w.reasons, ...(note ? [note] : [])] };
 };
 
 export type Lesson = { pid: string; key: string; name?: string; l: Learned };
@@ -160,10 +160,18 @@ export function plan(s: State, t: Trip, homeCC?: string): { items: Item[]; lesso
   const ps = tripPeople(s, t), items: Item[] = [], lessons: Lesson[] = [], ctx = context(t);
   for (const p of ps) {
     const W = wants(t, p, s.home, homeCC, s.units), known = new Set(W.map(w => w.kind));
+    const team: Record<string, Learned> = Object.assign({}, ...TEAMS.map(g => teamed(s, p, g, Object.fromEntries(W.filter(w => g.kinds.includes(w.kind)).map(w => [w.kind, w.qty])), ctx, t.id)));
+    // A stand-in the rules didn't think of joins the list for the same reasons as the thing it replaces.
+    for (const [kind, l] of Object.entries(team)) if (!W.some(w => w.kind === kind)) { W.push({ kind, qty: 0, reasons: [] }); known.add(kind); void l; }
+    if (W.some(w => TEAMS[0].kinds.includes(w.kind))) for (const e of extras(s, p, known, ctx, t.id)) if (TEAMS[0].kinds.includes(e.key)) {
+      // They bring this one themselves: it takes the place of another, unless they really used more in all.
+      const k = TEAMS[0].kinds.filter(x => team[x]?.qty).sort((a, b) => team[b].qty - team[a].qty)[0], n = Math.min(e.l.qty, Math.max(0, (team[k]?.qty || 0) - 1));
+      if (k && n) { const q = team[k].qty - n; team[k] = { ...team[k], qty: q, change: q === team[k].rec ? 'same' : q < team[k].rec ? 'less' : 'more', reason: q === team[k].rec ? undefined : team[k].reason || { art: 'undo', text: `You bring your ${tileName(e.key).toLowerCase()} too` } }; }
+    }
     for (const w of W) {
-      const l = learned(s, p, w.kind, w.qty, ctx, t.id);
+      const l = team[w.kind] || learned(s, p, w.kind, w.qty, ctx, t.id);
       if (l.change !== 'same') lessons.push({ pid: p.id, key: w.kind, l });
-      if (l.qty > 0) items.push(itemOf(p.id, w, w.qty, l.qty, l.reason && l.change !== 'same' ? [l.reason] : []));
+      if (l.qty > 0) items.push(itemOf(p.id, w, w.qty, l.qty, l.reason && l.change !== 'same' ? [l.reason] : [], l.note));
     }
     for (const x of extras(s, p, known, ctx, t.id)) {
       lessons.push({ pid: p.id, key: x.key, name: x.item?.name || x.name, l: x.l });

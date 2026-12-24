@@ -66,4 +66,6 @@ export function countdown(t: Trip, now = today()): string {
   return d === 1 ? 'You leave tomorrow' : `${d} days to go`;
 }
 export const abroad = (t: Trip, home?: Place, guess?: string) => { const cc = home?.cc || guess; return t.stops.some(s => s.place.cc && cc && s.place.cc !== cc); };
+/** State or country, whichever tells you it's the right town. */
+export const whereIs = (p: Place, home?: Place) => (home?.cc && home.cc === p.cc && p.admin && p.admin !== p.name ? p.admin : p.country !== p.name ? p.country : '') || '';
 export const placeLine = (p: Place) => [p.admin && p.admin !== p.name ? p.admin : '', p.country].filter(Boolean).join(', ');

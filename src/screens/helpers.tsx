@@ -4,23 +4,17 @@ import { allFits, bad, bagOf, knowing, shoppingBag, type Fit, type Know } from '
 import { changes, makeLists } from '../model/list';
 import { addDays } from '../model/dates';
 import { checkable, count, newId, own, people, stopDates, tripName } from '../model/trip';
-import { sceneFor, type CaseShape, type Piece, type SceneKind } from '../art';
+import { sceneFor, type CaseShape, type Piece } from '../art';
 import { KINDS } from '../model/catalog';
 import type { Bag, Item, Person, State, Stop, Trip } from '../model/types';
 import { stopWx, toF } from '../model/weather';
 import { bagName } from '../ui/kit';
+import { sceneKind } from '../model/scene';
 
 export const findTrip = (id?: string) => get().trips.find(t => t.id === id);
 export const cc = () => regionCC();
 
-export function sceneKind(s: Stop): SceneKind {
-  const a = s.activities, w = stopWx(s);
-  if (a.includes('snow') || (w && toF(w.hi) < 34)) return 'snow';
-  if (a.includes('beach') || a.includes('boat')) return 'coast';
-  if (a.includes('hike') || a.includes('camp')) return 'mountains';
-  if (a.includes('city') || a.includes('museum') || a.includes('work')) return 'city';
-  return 'town';
-}
+export { sceneKind };
 export const sceneOf = (s: Stop) => { const k = sceneKind(s); return { inner: sceneFor(s.place.name, s.place.cc, k), kind: k }; };
 
 export function newTrip(from?: Trip): string {

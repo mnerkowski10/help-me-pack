@@ -5,7 +5,7 @@ import { useWeather, refresh, wxStatus } from '../live';
 import { Art, BackTo, Bar, Bell, Card, Case, Check, Field, Go, H1, H2, Icon, INK, Lead, Line, Main, NotFound, Plain, Round, Screen, Seg, Sheet, Steps, Svg, Tap, Toggle, TALL, WHITE, DIM } from '../ui/kit';
 import { ACTIVITIES, ALWAYS, BAGS, KINDS, sizeLine, tileName } from '../model/catalog';
 import { addDays, between, clock, daysIn, iso, monthYear, months, range, weekday, withDay, short, longDay, monthName } from '../model/dates';
-import { ageNow, balance, newId, nightsLeft, nightsPlanned, nightsToPlan, own, people, placeLine, stopDates, tripDays, tripName } from '../model/trip';
+import { ageNow, balance, newId, nightsLeft, nightsPlanned, nightsToPlan, own, people, placeLine, whereIs, stopDates, tripDays, tripName } from '../model/trip';
 import { outfits, syncPeople, washDay } from '../model/list';
 import { byHand, BY_HAND, deg, findPlaces, stopWx, usualArt, toF } from '../model/weather';
 import { reminderAt, momentWords, NAMES } from '../model/reminder';
@@ -100,7 +100,7 @@ export function When({ t }: { t: Trip }) {
     <Calendar t={t} />
     {ok && <Card cls="mt12"><Line pic={<Icon n={t.mode === 'plane' ? 'plane' : 'bag'} />} title="Leave home" sub={withDay(t.start!)} end={<Time k="leaveTime" label="Time you leave home" />} />
       <Line pic={<Icon n="home" />} title="Back home" sub={withDay(t.end!)} end={<Time k="backTime" label="Time you’re back" />} />
-      <Line pic={<Bell on={false} />} title="Reminder" sub={t.reminder === 'none' ? 'Off' : 'For the important things'} to={`${base}/remind`} end={<span class="chip"><span>{NAMES.find(x => x[0] === t.reminder)![1].replace('The ', '').replace(/^./, c => c.toUpperCase())}</span></span>} label="Change the reminder" /></Card>}
+      <Line pic={<Bell on={false} />} title="Reminder" sub={t.reminder === 'none' ? 'Off' : 'Before you go'} to={`${base}/remind`} end={<span class="chip"><span>{NAMES.find(x => x[0] === t.reminder)![1].replace('The ', '').replace(/^./, c => c.toUpperCase())}</span></span>} label="Change the reminder" /></Card>}
   </Screen>;
 }
 
@@ -110,7 +110,7 @@ export function StopCard({ t, stop, to, tag, sub }: { t: Trip; stop: Stop; to: s
   const s = get(), d = stopDates(t, stop), w = stopWx(stop, d?.days), st = wxStatus(t.id, stop.id), sc = sceneOf(stop), acts = stop.activities;
   const pic = w ? (w.real ? (w.snow >= 0.25 ? 'snowing' : w.rain >= 0.5 ? 'rain' : w.wind >= 35 ? 'wind' : w.rain >= 0.25 ? 'partsun' : 'sun') : usualArt({ ...w, years: 0, from: 'history' })) : '';
   return <div class="stoprow"><div class="rail"><i /><Svg d={sticker(sc.inner, sc.kind)} /><i class="grow" /></div>
-    <Tap to={to} cls="stop" label={`${stop.place.name}${tag ? ', ' + tag.toLowerCase() : ''}`}><span class="r"><span class="text"><b>{stop.place.name}</b><small>{d ? range(d.from, d.to) : `${stop.nights} nights`}{sub ? ', ' + sub : ''}</small></span>
+    <Tap to={to} cls="stop" label={`${stop.place.name}${tag ? ', ' + tag.toLowerCase() : ''}`}><span class="r"><span class="text"><b>{stop.place.name}</b>{whereIs(stop.place, s.home) && <small class="wh">{whereIs(stop.place, s.home)}</small>}<small>{d ? range(d.from, d.to) : `${stop.nights} nights`}{sub ? ', ' + sub : ''}</small></span>
       <span class="wx">{w ? <><span><Art n={pic} size={24} /><b>{deg(w.hi, s.units)} / {deg(w.lo, s.units)}</b></span></> : <small>{st === 'loading' ? 'Checking weather' : st === 'failed' ? 'No weather yet' : ''}</small>}{tag && <em>{tag}<Icon n="next" size={14} w={3} /></em>}</span></span>
       <span class="acts">{acts.length ? acts.slice(0, 2).map(a => <span><Art n={a} size={26} />{ACTIVITIES.find(x => x[0] === a)![1]}</span>) : <span class="none">Add what you’ll do there</span>}{acts.length > 2 && <span>+{acts.length - 2}</span>}</span></Tap></div>;
 }
@@ -123,14 +123,14 @@ export function RoutePage({ t }: { t: Trip }) {
   return <Screen foot={<Main disabled={!t.stops.length} onClick={() => next(t, base + '/style')}>{word(t)}</Main>}>
     <Head t={t} n={3} prev={base + '/when'} /><H1>Where are you going?</H1>
     <Seg label="How you travel" opts={MODES} value={t.mode} onPick={v => setT(x => { const n = { ...x, mode: v as Mode, overnight: v === 'car' ? false : x.overnight }; return { ...n, stops: balance(n) }; })} />
-    <div class="route"><div class="end"><span class="mid"><Icon n={modeIcon(t.mode)} size={22} c={WHITE} /></span><Tap to={`${base}/place?home=1`} cls="homelink" label="Change where you leave from"><b>Leave {s.home ? s.home.name : 'home'}</b>{!s.home && <em>Add your town</em>}</Tap><span>{t.start ? withDay(t.start) : ''}</span></div>
+    <div class="route"><div class="end"><span class="mid"><Icon n={modeIcon(t.mode)} size={22} c={WHITE} /></span><Tap to={`${base}/place?home=1`} cls="homelink" label="Change where you leave from">{s.home ? <b>Leave {s.home.name}</b> : <em>Add your town</em>}</Tap><span>{t.start ? withDay(t.start) : ''}</span></div>
       {t.stops.map(x => <StopCard t={t} stop={x} to={`${base}/stop/${x.id}`} />)}
       <Tap to={`${base}/place`} cls="addstop" ><span class="mid"><Icon n="plus" size={22} c={WHITE} /></span><b>{t.stops.length ? 'Add a stop' : 'Add your first stop'}</b></Tap>
       <End n="home" l="Home again" r={t.end ? withDay(t.end) : ''} /></div>
     {t.stops.length > 0 && left > 0 && <div class="note"><p><b>{left} night{left === 1 ? '' : 's'} still open</b></p><div class="btns"><Tap cls="pill" onClick={() => setT(x => ({ ...x, stops: x.stops.map(y => y.id === last.id ? { ...y, nights: y.nights + left } : y) }))}><span>Stay longer in {last.place.name}</span></Tap>{!t.overnight && t.mode !== 'car' && <Tap cls="pill" onClick={() => setT(x => ({ ...x, overnight: true }))}><span>We travel overnight</span></Tap>}</div></div>}
     {left < 0 && <div class="note warn"><p><b>{-left} night{left === -1 ? '' : 's'} too many</b> for {total} night{total === 1 ? '' : 's'} away.</p><Tap cls="pill" onClick={() => setT(x => ({ ...x, stops: balance(x) }))}><span>Shorten the last stop</span></Tap></div>}
     {t.overnight && <div class="note"><p>You spend the first night on the {t.mode === 'train' ? 'train' : 'plane'}.</p><Tap cls="pill" onClick={() => setT(x => { const n = { ...x, overnight: false }; return { ...n, stops: x.stops.map((y, i) => i === 0 ? { ...y, nights: y.nights + 1 } : y) }; })}><span>Change that</span></Tap></div>}
-    <p class="credit">Usual weather for your dates, from the last 10 years. Tap a stop to change it.</p>
+    {t.stops.length > 0 && <p class="credit">Usual weather for your dates, from the last 10 years, or the forecast once it’s close. Tap a stop to change it.</p>}
   </Screen>;
 }
 
@@ -143,7 +143,7 @@ export function PlacePick({ t, r }: { t: Trip; r: Route }) {
     const name = q.trim(), id = ++run.current;
     if (name.length < 2) { setRes([]); setSt('idle'); return; }
     setSt('busy');
-    const w = setTimeout(() => findPlaces(name).then(x => { if (id !== run.current) return; setRes(x); setSt(x.length ? 'idle' : 'none'); }, () => { if (id === run.current) { setRes([]); setSt('failed'); } }), 280);
+    const w = setTimeout(() => findPlaces(name, home ? undefined : get().home).then(x => { if (id !== run.current) return; setRes(x); setSt(x.length ? 'idle' : 'none'); }, () => { if (id === run.current) { setRes([]); setSt('failed'); } }), 280);
     return () => clearTimeout(w);
   }, [q]);
   const pick = (p: Place) => {
@@ -193,9 +193,9 @@ export function StopPage({ t, sid }: { t: Trip; sid: string }) {
   const noMap = stop.place.lat === undefined;
   return <Screen foot={<Main onClick={() => back(base + '/route')}>Save {stop.place.name.length > 16 ? 'this stop' : stop.place.name}</Main>}>
     <BackTo to={base + '/route'} label="Your route" /><div class="scene"><svg viewBox="0 18 342 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true" dangerouslySetInnerHTML={{ __html: sc.inner }} /></div>
-    <div class="stophead"><div><H1>{stop.place.name}</H1><p class="lead sm">{d ? (stop.nights ? range(d.from, d.to) : `${short(d.from)}, just the day`) : ''}</p></div>
+    <div class="stophead"><div><H1>{stop.place.name}</H1><p class="lead sm">{whereIs(stop.place, s.home) ? whereIs(stop.place, s.home) + (d ? ', ' : '') : ''}{d ? (stop.nights ? range(d.from, d.to) : `${short(d.from)}, just the day`) : ''}</p></div>
       {t.stops.length > 1 || t.overnight ? <div class="nights"><Round n="minus" label="One night less" disabled={stop.nights <= 0} onClick={() => nights(-1)} /><b aria-live="polite">{stop.nights} night{stop.nights === 1 ? '' : 's'}</b><Round n="plus" label="One night more" disabled={left <= 0 && !giver(t)} onClick={() => nights(1)} /></div> : <b class="fixed">{stop.nights} night{stop.nights === 1 ? '' : 's'}</b>}</div>
-    {w && !(noMap || stop.usual?.from === 'you') ? <Card cls="mt12"><Line pic={<Art n={usualArt({ ...w, years: 0, from: 'history' })} size={36} />} title="What to wear there" sub={`${w.real ? 'Forecast' : 'Usually'} ${deg(w.hi, s.units)} by day, ${deg(w.lo, s.units)} at night`} end={<Go />} to={`${base}/wear/${sid}?plan=1`} /></Card>
+    {w && !(noMap || stop.usual?.from === 'you') ? <Card cls="mt12"><Line pic={<Art n={usualArt({ ...w, years: 0, from: 'history' })} size={36} />} title="What to wear there" sub={`${w.real ? 'Forecast' : 'Usually'} ${deg(w.hi, s.units)} day, ${deg(w.lo, s.units)} night`} end={<Go />} to={`${base}/wear/${sid}?plan=1`} /></Card>
       : st === 'loading' ? <Card cls="mt12"><Line pic={<Art n="partsun" size={36} />} title="Checking the weather" sub="From the last 10 years" /></Card>
       : <><H2>{noMap ? 'What’s the weather like then?' : 'We couldn’t get the weather'}</H2>{!noMap && <Lead cls="sm mb8">Pick it yourself, or <button type="button" class="tap inline" onClick={() => void refresh(t.id, true)}>try again</button>.</Lead>}<WxByHand t={t} stop={stop} /></>}
     <H2>What will you do there?</H2>

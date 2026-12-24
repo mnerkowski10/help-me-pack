@@ -17,7 +17,7 @@ export type Person = {
   forget?: Record<string, number>; // ignore what we learned about a thing before this moment
   shareWith?: string; gone?: boolean;
 };
-export type Place = { name: string; country?: string; cc?: string; admin?: string; lat?: number; lon?: number; tz?: string };
+export type Place = { name: string; country?: string; cc?: string; admin?: string; lat?: number; lon?: number; tz?: string; elev?: number; pop?: number };
 /** Temperatures are always kept in Celsius. */
 export type Usual = { hi: number; lo: number; rain: number; snow: number; wind: number; years: number; from: 'history' | 'you' };
 export type DayWx = { date: string; hi: number; lo: number; rain: number; code: number; wind: number };
