@@ -81,7 +81,7 @@ export function options(s: State, t: Trip, bag: Bag, homeCC?: string): Option[] 
   }
   // a bigger bag
   const order = ['backpack', 'carryon', 'medium', 'large'] as const, at = order.indexOf(bag.type);
-  if (at < order.length - 1) { const n = order[at + 1]; push({ art: '@bag:' + n, title: `Use a ${n === 'carryon' ? 'carry-on' : n + ' suitcase'}`, done: `Now a ${n === 'carryon' ? 'carry-on' : n + ' suitcase'}`, detail: `${BAGS[n].liters} L`, patches: [], bag: { from: { type: bag.type, liters: bag.liters }, to: { type: n, liters: BAGS[n].liters } } }); }
+  if (at < order.length - 1) { const n = order[at + 1]; push({ art: '@bag:' + n, title: `Use a ${n === 'carryon' ? 'carry-on' : n + ' suitcase'}`, done: `Now a ${n === 'carryon' ? 'carry-on' : n + ' suitcase'}`, detail: `It holds ${BAGS[n].liters} L`, patches: [], bag: { from: { type: bag.type, liters: bag.liters }, to: { type: n, liters: BAGS[n].liters } } }); }
 
   const rank = (o: Option) => (o.solves ? 0 : 100) + (o.bag ? 50 : 0) + (o.laundry ? 20 : 0) + (o.patches[0]?.to.where === 'worn' ? 0 : o.patches[0]?.to.bagId ? 5 : 10) + (o.solves ? o.frees * 0.1 : -o.frees);
   const best = out.sort((a, b) => rank(a) - rank(b)), kept: Option[] = [], used = new Map<string, number>();
