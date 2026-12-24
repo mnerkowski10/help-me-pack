@@ -22,7 +22,7 @@ export function Welcome() {
 function TripCard({ t }: { t: Trip }) {
   const { ps, fits, left, all } = view(t), n = fits.length, tall = n > 4 ? 84 : n > 3 ? 104 : 128;
   useWeather(t);
-  return <Tap to={`/trip/${t.id}`} cls="tripcard" label={`Open ${tripName(t)}`}><span class="r"><span class="text"><b class="big">{tripName(t)}</b><small>{t.stops.length > 1 || t.name ? stopNames(t) : range(t.start!, t.end!)}</small></span><em>{countdown(t, now()).replace(/^(\d+) days to go$/, 'In $1 days')}</em></span>
+  return <Tap to={`/trip/${t.id}`} cls="tripcard" label={`Open ${tripName(t)}`}><span class="r"><span class="text"><b class="big">{tripName(t)}</b><small>{stopNames(t) !== tripName(t) ? stopNames(t) : range(t.start!, t.end!)}</small></span><em>{countdown(t, now()).replace(/^(\d+) days to go$/, 'In $1 days')}</em></span>
     <span class="shelf2">{fits.map(f => <span><Case look={lookOf(f.bag, ps, f)} h={Math.round(tall * TALL[f.bag.type])} /><b>{bagName(f.bag, ps)}</b><small class={bad(f) ? 'bad' : ''}>{f.state === 'over' ? 'Won’t close' : f.state === 'risky' ? 'Very full' : f.state === 'snug' ? 'Snug' : 'Fits'}</small></span>)}</span>
     <span class="r prog"><Bar value={all ? (all - left) / all : 0} /><b>{all - left} of {all} packed</b><Icon n="next" size={20} w={2.8} /></span></Tap>;
 }

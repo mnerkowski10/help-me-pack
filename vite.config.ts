@@ -19,7 +19,7 @@ self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(F
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('hmp-')&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
 const saved=()=>caches.match('./'),off=/[?&]offline/;
-if(e.request.mode==='navigate'){if(off.test(u.search)){e.respondWith(saved());return}
+if(e.request.mode==='navigate'){if(off.test(u.search)&&!/phone\\.html/.test(u.pathname)){e.respondWith(saved());return}
 const net=fetch(e.request.url,{cache:'no-cache'});net.catch(()=>0);
 e.respondWith(/phone\\.html/.test(u.pathname)?net:Promise.race([net,new Promise(r=>setTimeout(r,3000))]).then(r=>r&&r.ok?r:saved().then(x=>x||net)).catch(()=>saved().then(x=>x||Response.error())));return}
 e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(async r=>{if(r)return r;const c=e.clientId&&await clients.get(e.clientId);return c&&off.test(new URL(c.url).search)?Response.error():fetch(e.request)}))});
