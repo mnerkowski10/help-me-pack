@@ -1,0 +1,5 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><title>Phone view</title>
+<style>body{margin:0;background:#888;display:flex;gap:16px;padding:8px}iframe{border:0;background:#fff}</style></head><body><script>
+// Shows the app at real phone sizes, for checking. phone.html?w=390&h=844#/trips
+const q=new URLSearchParams(location.search);for(const w of(q.get('w')||'390').split(',')){const f=document.createElement('iframe');f.title=w+' wide';f.width=w;f.height=q.get('h')||844;f.src='./index.html'+location.hash;document.body.append(f)}
+</script></body></html>
