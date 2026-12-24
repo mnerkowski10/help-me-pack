@@ -24,6 +24,7 @@ export function tips(stop: Stop, w: Wx, u: Units): { local: boolean; list: Tip[]
   if (w.snow >= 0.25) out.push({ art: 'boot', color: 'brown', text: 'Snow is likely. Boots, and socks you can swap when they get wet.' });
   else if (has('snow') && hi >= 45) out.push({ art: 'snowpants', color: 'navy', text: `At ${H}, snow won’t last in town. Check the snow report before you pack for it.` });
   else if (has('snow')) out.push({ art: 'boot', color: 'brown', text: 'For the snow: boots, and socks you can swap when they get wet.' });
+  else if (w.rain >= 0.25 && hi < 40 && hi >= 33) out.push({ art: 'umbrella', color: 'blue', text: 'Rain or wet snow. Bring an umbrella, and wear shoes that can get wet.' });
   else if (w.rain >= 0.25) out.push({ art: 'jacket', color: 'yellow', text: 'Keep a rain jacket in your day bag, and wear shoes that can get wet.' });
   else if (w.wind >= 35) out.push({ art: 'jacket', color: 'yellow', text: 'It’s windy. A jacket helps more than a second sweater.' });
   if (has(...(hi < 60 ? ['swim'] : ['beach', 'swim']) as Activity[]) && hi < 68) out.push({ art: 'sweater', color: 'pink', text: 'Bring a warm layer to the water. It feels colder when you’re wet.' });

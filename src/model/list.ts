@@ -60,7 +60,7 @@ export function wants(t: Trip, p: Person, home: Place | undefined, homeCC: strin
   add('tee', tee, [r(warmest.hi >= 74 ? 'sun' : 'partsun', `Days reach ${D(warmest.hi)} in ${at(warmest)}`), wash, smallNote]);
   add('longtee', long, [r('cloud', coolest.hi < 66 ? `Days stay near ${D(coolest.hi)} in ${at(coolest)}` : `Evenings drop to ${D(coldest.lo)} in ${at(coldest)}`), wash, smallNote]);
   const cold = coldest.lo < 38 || coolest.hi < 46 || snow.length > 0;
-  if (snow.length || coolest.hi < 34) add('baselayer', light || O < 3 ? 1 : 2, [snow.length ? r('snow', `Under your snow clothes in ${at(snow[0])}`) : r('snowing', `It only reaches ${D(coolest.hi)} in ${at(coolest)}`)]);
+  if (snow.length || coolest.hi < 34) add('baselayer', light || O < 3 ? 1 : 2, [snow.length ? r('snow', 'Under your snow clothes') : r('snowing', `It only reaches ${D(coolest.hi)} in ${at(coolest)}`)]);
   if (coldest.lo < 62) add('sweater', 1 + (coldest.lo < 45 && O >= 5 && !light ? 1 : 0) + (heavy ? 1 : 0), [r('moon', `${at(coldest)} nights drop to ${D(coldest.lo)}`)]);
 
   // ---- bottoms
@@ -144,7 +144,7 @@ export function sharedWants(t: Trip, ps: Person[]): Want[] {
   if (t.laundry && tripDays(t) > 4) { const w = washDay(t); out.push({ kind: 'soap', qty: 1, reasons: [r('soap', w ? `For the wash in ${w.place}` : 'For the wash')] }); }
   const bugs = L.find(l => does(l, 'hike', 'camp') && l.lo >= 45);
   if (bugs) out.push({ kind: 'bugspray', qty: 1, reasons: [r('hike', `For ${at(bugs)}`)] });
-  const wet = L.find(l => l.rain >= 0.3 && l.hi >= 40 && does(l, 'city', 'museum', 'dinner', 'work'));
+  const wet = L.find(l => l.rain >= 0.3 && l.hi >= 33 && does(l, 'city', 'museum', 'dinner', 'work'));
   if (wet) out.push({ kind: 'umbrella', qty: 1, reasons: [r('rain', `It rains in ${at(wet)}`)] });
   return out;
 }
