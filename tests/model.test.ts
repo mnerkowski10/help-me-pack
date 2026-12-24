@@ -8,7 +8,7 @@ import { context, learned, usuals } from '../src/model/learn';
 import { balance, checkable, live, nightsLeft, stopDates, tripDays, tripName, whereIs } from '../src/model/trip';
 import { decode, encode, makeCopy, refit, toStops } from '../src/model/share';
 import { googleLink, icsFile, momentKey, reminderAt } from '../src/model/reminder';
-import { rainWords, rankPlaces, summarize, usualArt, usualWeather, dayArt, stopWx } from '../src/model/weather';
+import { rainWords, rankPlaces, summarize, usualArt, usualWeather, dayArt, daysArt, stopWx } from '../src/model/weather';
 import { needsAdapter } from '../src/data/plugs';
 import { hasArt } from '../src/art';
 import { outfitsFor, tips } from '../src/model/wear';
@@ -286,6 +286,11 @@ describe('weather', () => {
     expect(seen.length).toBe(10); for (const u of seen) { expect(u.match(/end_date=([\d-]+)/)![1] < '2026-12-17').toBe(true); }
   });
   it('says rain in plain words', () => { expect(rainWords(0.2)).toBe('1 day in 5'); expect(rainWords(0.33)).toBe('1 day in 3'); expect(rainWords(0)).toBe('Rare'); expect(rainWords(1)).toBe('Most days'); expect(rainWords(0.5)).toBe('1 day in 2'); });
+  it('draws a forecast the way its days look', () => {
+    const d = (code: number, rain: number, hi = 15) => ({ date: '2027-04-11', hi, lo: 9, rain, code, wind: 10 });
+    expect(dayArt(d(51, 0.15))).toBe('cloud'); expect(dayArt(d(51, 0.5))).toBe('rain'); expect(daysArt([d(51, 0.15), d(3, 0.3), d(3, 0.3)])).toBe('cloud');
+    expect(daysArt([d(63, 0.9), d(0, 0), d(63, 0.8), d(1, 0)])).toBe('rain'); expect(daysArt([d(63, 0.9), d(0, 0), d(0, 0), d(3, 0)])).toBe('sun');
+  });
   it('uses the real forecast only once it covers the stop', () => { const st = { ...trip().stops[0], forecast: { at: 1, for: '', days: [{ date: '2027-04-11', hi: F(61), lo: F(52), rain: 0.1, code: 3, wind: 40 }] } }; expect(stopWx(st, ['2027-04-11', '2027-04-12', '2027-04-13', '2027-04-14'])!.real).toBe(false); expect(stopWx(st, ['2027-04-11'])!.real).toBe(true); expect(dayArt({ code: 1, wind: 40, hi: 20 })).toBe('wind'); });
   it('only claims local habits where there is a source', () => { const w = stopWx(trip().stops[1])!; expect(tips(trip().stops[1], w, 'F').local).toBe(true); expect(tips(stop('x', 'Warsaw', 2, []), w, 'F').local).toBe(false); });
 });

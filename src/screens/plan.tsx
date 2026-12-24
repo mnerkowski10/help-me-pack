@@ -7,7 +7,7 @@ import { ACTIVITIES, activitiesFor, ALWAYS, BAGS, KINDS, sizeLine, tileName } fr
 import { addDays, between, clock, daysIn, iso, monthYear, months, range, weekday, withDay, short, longDay, monthName } from '../model/dates';
 import { ageNow, balance, newId, nightsLeft, nightsPlanned, nightsToPlan, own, people, placeLine, whereIs, stopDates, tripDays, tripName } from '../model/trip';
 import { outfits, syncPeople, washDay } from '../model/list';
-import { byHand, BY_HAND, deg, findPlaces, stopWx, usualArt, toF } from '../model/weather';
+import { byHand, BY_HAND, deg, findPlaces, stopWx, wxArt, toF } from '../model/weather';
 import { reminderAt, momentWords, NAMES } from '../model/reminder';
 import type { Bag, BagType, Mode, Person, Place, Stop, Style, Trip } from '../model/types';
 import { sticker, bagArt, openCase } from '../art';
@@ -108,7 +108,7 @@ export function When({ t }: { t: Trip }) {
 const MODES: [Mode, string][] = [['plane', 'Plane'], ['car', 'Car'], ['train', 'Train']];
 export function StopCard({ t, stop, to, tag, sub }: { t: Trip; stop: Stop; to: string; tag?: string; sub?: string }) {
   const s = get(), d = stopDates(t, stop), w = stopWx(stop, d?.days), st = wxStatus(t.id, stop.id), sc = sceneOf(stop), acts = stop.activities;
-  const pic = w ? (w.real ? (w.snow >= 0.25 ? 'snowing' : w.rain >= 0.5 ? 'rain' : w.wind >= 35 ? 'wind' : w.rain >= 0.25 ? 'partsun' : 'sun') : usualArt({ ...w, years: 0, from: 'history' })) : '';
+  const pic = w ? wxArt(w) : '';
   return <div class="stoprow"><div class="rail"><i /><Svg d={sticker(sc.inner, sc.kind)} /><i class="grow" /></div>
     <Tap to={to} cls="stop" label={`${stop.place.name}${tag ? ', ' + tag.toLowerCase() : ''}`}><span class="r"><span class="text"><b>{stop.place.name}</b>{whereIs(stop.place, s.home) && <small class="wh">{whereIs(stop.place, s.home)}</small>}<small>{d ? range(d.from, d.to) : `${stop.nights} nights`}{sub ? ', ' + sub : ''}</small></span>
       <span class="wx">{w ? <><span><Art n={pic} size={24} /><b>{deg(w.hi, s.units)} / {deg(w.lo, s.units)}</b></span></> : <small>{st === 'loading' ? 'Checking weather' : st === 'failed' ? 'No weather yet' : ''}</small>}{tag && <em>{tag}<Icon n="next" size={14} w={3} /></em>}</span></span>
@@ -195,7 +195,7 @@ export function StopPage({ t, sid }: { t: Trip; sid: string }) {
     <BackTo to={base + '/route'} label="Your route" /><div class="scene"><svg viewBox="0 18 342 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true" dangerouslySetInnerHTML={{ __html: sc.inner }} /></div>
     <div class="stophead"><div><H1>{stop.place.name}</H1><p class="lead sm">{whereIs(stop.place, s.home) && <span class="keep">{whereIs(stop.place, s.home) + (d ? ', ' : '')}</span>}{d && <span class="keep">{stop.nights ? range(d.from, d.to) : `${short(d.from)}, just the day`}</span>}</p></div>
       {t.stops.length > 1 || t.overnight ? <div class="nights"><Round n="minus" label="One night less" disabled={stop.nights <= 0} onClick={() => nights(-1)} /><b aria-live="polite">{stop.nights} night{stop.nights === 1 ? '' : 's'}</b><Round n="plus" label="One night more" disabled={left <= 0 && !giver(t)} onClick={() => nights(1)} /></div> : <b class="fixed">{stop.nights} night{stop.nights === 1 ? '' : 's'}</b>}</div>
-    {w && !(noMap || stop.usual?.from === 'you') ? <Card cls="mt12"><Line pic={<Art n={usualArt({ ...w, years: 0, from: 'history' })} size={36} />} title="What to wear there" sub={`${w.real ? 'Forecast' : 'Usually'} ${deg(w.hi, s.units)} day, ${deg(w.lo, s.units)} night`} end={<Go />} to={`${base}/wear/${sid}?plan=1`} /></Card>
+    {w && !(noMap || stop.usual?.from === 'you') ? <Card cls="mt12"><Line pic={<Art n={wxArt(w)} size={36} />} title="What to wear there" sub={`${w.real ? 'Forecast' : 'Usually'} ${deg(w.hi, s.units)} day, ${deg(w.lo, s.units)} night`} end={<Go />} to={`${base}/wear/${sid}?plan=1`} /></Card>
       : st === 'loading' ? <Card cls="mt12"><Line pic={<Art n="partsun" size={36} />} title="Checking the weather" sub="From the last 10 years" /></Card>
       : <><H2>{noMap ? 'What’s the weather like then?' : 'We couldn’t get the weather'}</H2>{!noMap && <Lead cls="sm mb8">Pick it yourself, or <button type="button" class="tap inline" onClick={() => void refresh(t.id, true)}>try again</button>.</Lead>}<WxByHand t={t} stop={stop} /></>}
     <H2>What will you do there?</H2>

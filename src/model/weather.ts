@@ -10,7 +10,8 @@ export const YEARS = 10;
 async function get(url: string, ms = 12000): Promise<any> {
   const stop = new AbortController(), t = setTimeout(() => stop.abort(), ms);
   try {
-    const r = await fetch(url, { signal: stop.signal });
+    let r = await fetch(url, { signal: stop.signal });
+    if (r.status === 429 || r.status >= 500) { await new Promise(w => setTimeout(w, 1200)); r = await fetch(url, { signal: stop.signal }); } // busy: one more try
     const j = await r.json();
     if (!r.ok || j.error) throw new Error(j.reason || 'HTTP ' + r.status);
     return j;
@@ -81,7 +82,8 @@ export async function realForecast(place: Place, from: string, to: string, now: 
 }
 
 /** Picture for one day. */
-export function dayArt(d: Pick<DayWx, 'code' | 'wind' | 'hi'>): string {
+export function dayArt(d: Pick<DayWx, 'code' | 'wind' | 'hi'> & { rain?: number }): string {
+  if (d.code >= 51 && d.code <= 57 && d.rain !== undefined && d.rain < 0.3) return 'cloud'; // a little drizzle that probably won't come
   if ((d.code >= 71 && d.code <= 77) || d.code === 85 || d.code === 86) return 'snowing';
   if (d.code >= 51) return d.hi <= 2 ? 'sleet' : 'rain'; // near freezing it's a mix
   if (d.wind >= 35) return 'wind';
@@ -95,14 +97,20 @@ export function usualArt(u: Usual): string {
   if (cold) return u.rain >= 0.15 ? 'cloud' : 'sun';
   return u.rain >= 0.22 ? 'partsun' : 'sun';
 }
-export type Wx = { hi: number; lo: number; rain: number; snow: number; wind: number; real: boolean };
+export type Wx = { hi: number; lo: number; rain: number; snow: number; wind: number; real: boolean; art?: string };
+/** One picture for a few forecast days: the wet one if half of them are wet, otherwise the most common. */
+export function daysArt(days: DayWx[]): string {
+  const all = days.map(dayArt), wet = all.filter(a => ['rain', 'sleet', 'snowing'].includes(a)), from = wet.length * 2 >= all.length ? wet : all.filter(a => !wet.includes(a));
+  return [...from].sort((a, b) => from.filter(x => x === b).length - from.filter(x => x === a).length)[0];
+}
+export const wxArt = (w: Wx) => w.art || usualArt({ ...w, years: 0, from: 'history' });
 /** The weather the lists use: the real forecast once it covers at least half the stop, otherwise the usual. */
 export function stopWx(s: Stop, dates?: string[]): Wx | undefined {
   const f = s.forecast?.days.filter(d => !dates || dates.includes(d.date)) || [];
   const need = dates ? Math.ceil(dates.length / 2) : 1;
   if (f.length && f.length >= need) return {
     hi: mean(f.map(d => d.hi)), lo: mean(f.map(d => d.lo)), rain: mean(f.map(d => d.rain)),
-    snow: f.filter(d => dayArt(d) === 'snowing').length / f.length, wind: Math.max(...f.map(d => d.wind)), real: true
+    snow: f.filter(d => dayArt(d) === 'snowing').length / f.length, wind: Math.max(...f.map(d => d.wind)), real: true, art: daysArt(f)
   };
   return s.usual ? { ...s.usual, real: false } : undefined;
 }
