@@ -82,7 +82,7 @@ export function learned(s: State, p: Person, key: string, rec: number, ctx: Ctx,
   if (qty === rec) return same({ trips: h.length, note: last.checked && last.packed > last.worn && last.packed > 0 ? why(last.worn ? `You wore ${last.worn} of ${last.packed} last time` : 'You didn’t wear it last time') : undefined });
   const P = R.length > 1 ? avg(R, x => x.packed) : last.packed, U = R.length > 1 ? avg(R, x => x.worn) : last.worn;
   void sum; void W;
-  const text = last.missed && qty > rec ? `You ran short of ${name} last time` : U < P ? (R.length > 1 ? `You usually pack ${P} and wear ${U}` : `Last time you packed ${P} and wore ${U}`) : qty > rec ? (R.length > 1 ? `You usually take ${P}` : `You took ${P} last time`) : `You took ${P} last time, and it was enough`;
+  const text = last.missed && qty > rec ? `You ran short of ${name} last time` : R.length === 1 && P && !U ? `You didn’t wear ${P > 1 || k?.tile ? 'them' : 'it'} last time`: U < P ? (R.length > 1 ? `You usually pack ${P} and wear ${U}` : `Last time you packed ${P} and wore ${U}`) : qty > rec ? (R.length > 1 ? `You usually take ${P}` : `You took ${P} last time`) : `You took ${P} last time, and it was enough`;
   return { qty, rec, change: qty < rec ? 'less' : 'more', trips: R.length, reason: why(text) };
 }
 
@@ -101,7 +101,7 @@ export function teamed(s: State, p: Person, team: typeof TEAMS[number], rules: R
   if (!team.whole) { for (const k of kinds) if (rec(k)) { const l = learned(s, p, k, rec(k), ctx, skip, now); plan[k] = l.qty; if (l.reason && l.qty !== rec(k)) text[k] = l.reason.text; } }
   else if (trips.length) {
     const rate = (AMOUNT + trips.reduce((a, x) => a + x.w * x.want / x.rec, 0)) / (AMOUNT + trips.reduce((a, x) => a + x.w, 0)), raw = T * rate, all = Math.max(1, Math.min(T + 3, rate < 1 ? Math.floor(raw + 0.5 - 1e-6) : Math.floor(raw + 0.5)));
-    for (let n = T; n > all; n--) { const k = kinds.filter(x => plan[x] > 0 && pin(x) !== 'always').sort((a, b) => (left(b) - worn(b)) - (left(a) - worn(a)) || plan[b] - plan[a])[0]; if (!k) break; plan[k]--; const h = H[k].filter(x => x.packed > 0); text[k] = h.length && h[0].worn < h[0].packed ? `Last time you packed ${h[0].packed} and wore ${h[0].worn}` : `You wore ${trips[0].worn} of ${trips[0].packed} pants and skirts last time`.replace('pants and skirts', 'bottoms'); }
+    for (let n = T; n > all; n--) { const k = kinds.filter(x => plan[x] > 0 && pin(x) !== 'always').sort((a, b) => (left(b) - worn(b)) - (left(a) - worn(a)) || plan[b] - plan[a])[0]; if (!k) break; plan[k]--; const h = H[k].filter(x => x.packed > 0); text[k] = h.length && h[0].packed && !h[0].worn ? `You didn’t wear ${KINDS[k].tile ? 'them' : 'it'} last time` : h.length && h[0].worn < h[0].packed ? `Last time you packed ${h[0].packed} and wore ${h[0].worn}` : `You wore ${trips[0].worn} of ${trips[0].packed} pants and skirts last time`.replace('pants and skirts', 'bottoms'); }
     for (let n = T; n < all; n++) { const k = [...kinds].filter(x => pin(x) !== 'never').sort((a, b) => worn(b) - worn(a))[0]; plan[k]++; text[k] = `You took ${H[k][0]?.packed || plan[k]} last time`; }
   }
   for (const b of kinds) {
