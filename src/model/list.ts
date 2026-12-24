@@ -157,6 +157,7 @@ const itemOf = (pid: string, w: Want, rec: number, qty: number, more: Reason[], 
 export type Lesson = { pid: string; key: string; name?: string; l: Learned };
 /** The full suggested list: the rules for this trip, corrected by each person's own record. */
 export function plan(s: State, t: Trip, homeCC?: string): { items: Item[]; lessons: Lesson[] } {
+  if (!t.stops.length) return { items: [], lessons: [] };
   const ps = tripPeople(s, t), items: Item[] = [], lessons: Lesson[] = [], ctx = context(t);
   for (const p of ps) {
     const W = wants(t, p, s.home, homeCC, s.units), known = new Set(W.map(w => w.kind));
@@ -224,7 +225,7 @@ export function syncPeople(s: State, t: Trip, homeCC?: string): Trip {
 export type Change = { id: string; item: Item; delta: number; kind: 'add' | 'more' | 'less' | 'drop' };
 /** What we'd change now that the plan or the forecast moved. Keeps everything the person changed by hand. */
 export function changes(s: State, t: Trip, homeCC?: string): Change[] {
-  if (t.copied || !t.listed || t.listed === fingerprint(s, t)) return [];
+  if (t.copied || !t.stops.length || !t.listed || t.listed === fingerprint(s, t)) return [];
   const next = suggest(s, t, homeCC), out: Change[] = [];
   for (const n of next) {
     const cur = t.items.find(i => i.id === n.id);

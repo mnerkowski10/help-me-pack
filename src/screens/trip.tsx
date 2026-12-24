@@ -30,7 +30,7 @@ function Hub({ t, on }: { t: Trip; on: 'Trip' | 'Lists' | 'Bags' }) {
     <nav class="hubtabs" aria-label="This trip">{([['Trip', b], ['Lists', b + '/lists'], ['Bags', b + '/bags']] as const).map(([l, h]) => <Tap to={h} replace cls={l === on ? 'on' : ''} current={l === on}><span>{l}</span></Tap>)}</nav></>;
 }
 const roomFor = (f: Fit) => down(f.room) >= 1 ? `${down(f.room)} L to spare` : 'no room to add';
-const fitWords = (f: Fit, shop?: { liters: number }) => byPast(f) ? 'Too full, going by last time' : f.state === 'over' ? 'It won’t close like this' : f.state === 'risky' ? 'Very full. It may not close' : shop ? (down(f.room) >= shop.liters ? `Closes, with about ${down(f.room)} L for shopping` : `Closes, but only ${down(f.room)} L is left for shopping`) : f.state === 'snug' ? 'Snug. It should close with a push' : `Closes easily, ${roomFor(f)}`;
+const fitWords = (f: Fit, shop?: { liters: number }) => byPast(f) ? 'Too full, going by last time' : f.state === 'over' ? 'It won’t close like this' : f.state === 'risky' ? 'Very full. It may not close' : shop ? (down(f.room) >= shop.liters ? `Closes, with about ${down(f.room)} L for shopping` : `Closes, but only ${down(f.room)} L is left for shopping`) : f.state === 'snug' ? 'Snug, but it should close' : `Closes easily, ${roomFor(f)}`;
 
 // ---------- the trip page ----------
 export function TripPage({ t, r }: { t: Trip; r: Route }) {
@@ -52,6 +52,7 @@ export function TripPage({ t, r }: { t: Trip; r: Route }) {
     {v.over && imp > 0 && soon(t) && !ch.length && <Tap to={`${b}/leave`} cls="strip"><Bell on size={22} c="#FFC42E" /><span>{imp} important thing{s_(imp)} still to pack</span><Go c={DIM} /></Tap>}
     <div class="route"><End n={modeIcon(t.mode)} l={`Leave ${v.s.home?.name || 'home'}`} r={(w === 'today' ? 'Today' : short(t.start!)) + ', ' + clock(t.leaveTime)} />
       {t.stops.map(s => { const x = stopWx(s, stopDates(t, s)?.days), d = x?.real && s.usual && s.usual.from === 'history' ? toF(x.hi) - toF(s.usual.hi) : 0; return <StopCard t={t} stop={s} to={`${b}/wear/${s.id}`} tag="What to wear" sub={d <= -5 ? 'cooler' : d >= 5 ? 'warmer' : undefined} />; })}
+      {!t.stops.length && <Tap to={`${b}/place`} cls="addstop"><span class="mid"><Icon n="plus" size={22} c={WHITE} /></span><b>Add your first stop</b></Tap>}
       <End n="home" l="Home again" r={withDay(t.end!)} /></div>
     <Tap to={`${b}?s=edit`} cls="strip"><Icon n="edit" size={22} c={WHITE} /><span>Change this trip</span><Go c={DIM} /></Tap></Screen>
     {sheet === 'edit' && <Sheet title="Change this trip"><div class="menu">

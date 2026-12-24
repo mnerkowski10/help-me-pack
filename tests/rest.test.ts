@@ -34,6 +34,16 @@ describe('along the way', () => {
     await tap('See them'); expect(title()).toMatch(/looks cooler/); shot('changes'); await tap('Make these changes'); await wait(15); await settle(); expect(get().trips[0].items.some(i => i.id === 'n:coat' && i.qty === 1)).toBe(true); expect(has(/See them/)).toBe(false); shot('after-changes');
     await at('/trip/trip/wear/s1'); shot('wear'); await at('/trip/trip/leave'); shot('leave-day');
   });
+  it('going back halfway through new dates keeps the old ones', async () => {
+    load(); mock({}); await open('#/trip/trip/when', '2027-03-20'); const old = get().trips[0]; await tap(/April 12/); expect(text()).toMatch(/tap the day you’re back/); expect(get().trips[0]).toMatchObject({ start: old.start, end: old.end });
+    await tap(/Back to/); expect(title()).not.toMatch(/Who/); await open('#/trip/trip/when', '2027-03-20'); await tap(/April 12/, /April 22/); expect(get().trips[0]).toMatchObject({ start: '2027-04-12', end: '2027-04-22' }); await tap('Save');
+  });
+  it('holds up when a trip loses everyone or every stop', async () => {
+    for (const o of [{ people: [] }, { stops: [] }, { people: [], stops: [], items: [] }]) { load(); mock({}); set(s => ({ ...s, trips: s.trips.map(t => ({ ...t, ...o })) })); for (const p of ['trips', 'trip/trip', 'trip/trip/lists', 'trip/trip/bags', 'trip/trip/leave', 'trip/trip/share', 'trip/trip/who', 'trip/trip/route']) { await open('#/' + p, '2027-03-20'); expect(title()).toBeTruthy(); } }
+  });
+  it('says so when a page breaks, and leads back out', async () => {
+    load(); mock({}); set(s => ({ ...s, trips: [{ ...s.trips[0], bags: undefined as any }] })); await open('#/trip/trip/bags', '2027-03-20'); expect(title()).toMatch(/didn’t open/); expect(has('Save a backup')).toBe(true);
+  });
   it('plans a trip with no internet', async () => {
     mock({}, { offline: true }); set(() => ({ ...state([]), trips: [] })); await open('#/trips'); await tap('Help me pack', 'Next', 'Next month', 'Next month', /March 6/, /March 9/, 'Next', /Add your first stop/); await type('Town or city', 'Vail'); await wait(330); await settle(); shot('no-map'); await tap(/Vail/); await tap(/Cold|Freezing|Snow/i); shot('by-hand'); await tap(/Save/, 'Next', 'Make our lists');
     if (has('Skip this')) await tap('Skip this'); expect(location.hash).toMatch(/lists$/); expect(get().trips[0].items.length).toBeGreaterThan(20);

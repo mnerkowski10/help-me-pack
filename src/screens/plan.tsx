@@ -73,31 +73,33 @@ export function BagPick({ t, pid, r }: { t: Trip; pid: string; r: Route }) {
 }
 
 // ---------- when ----------
-function Calendar({ t }: { t: Trip }) {
+function Calendar({ t, half, setHalf }: { t: Trip; half?: string; setHalf: (d?: string) => void }) {
   const today = now(), [m, setM] = useState((t.start && t.start >= today ? t.start : today).slice(0, 7) + '-01');
   const lead = weekday(m), total = daysIn(m), y = +m.slice(0, 4), mo = +m.slice(5, 7);
   const cells: (string | null)[] = [...Array(lead).fill(null), ...Array.from({ length: total }, (_, i) => iso(y, mo, i + 1))];
   while (cells.length % 7) cells.push(null);
-  const pick = (d: string) => setTrip(t.id, x => {
-    const n = x.start && !x.end && d >= x.start ? { ...x, end: d } : { ...x, start: d, end: undefined };
-    return n.end ? { ...n, stops: balance(n) } : n;
-  });
+  // A trip keeps its old dates until both new ones are picked, so going back halfway changes nothing.
+  const pick = (d: string) => {
+    const from = half || (t.end ? undefined : t.start);
+    if (!from || d < from) return t.end ? setHalf(d) : setTrip(t.id, x => ({ ...x, start: d }));
+    setHalf(undefined); setTrip(t.id, x => { const n = { ...x, start: from, end: d }; return { ...n, stops: balance(n) }; });
+  };
   const first = today.slice(0, 7) + '-01';
   return <Card cls="cal"><div class="calhead"><Tap cls="nav" label="Month before" disabled={m <= first && !(t.start && t.start < first)} onClick={() => setM(months(m, -1))}><Icon n="back" size={20} w={2.6} /></Tap><h2 aria-live="polite">{monthYear(m)}</h2><Tap cls="nav" label="Next month" onClick={() => setM(months(m, 1))}><Icon n="next" size={20} w={2.6} /></Tap></div>
     <div class="week" aria-hidden="true">{['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(d => <span>{d}</span>)}</div>
     <div class="days">{cells.map((d, i) => {
       if (!d) return <span />;
-      const a = t.start, z = t.end, inR = a && z && d >= a && d <= z, end = d === a || d === z, L = d === a || (inR && i % 7 === 0), R = d === z || (inR && i % 7 === 6);
+      const a = half || t.start, z = half ? undefined : t.end, inR = a && z && d >= a && d <= z, end = d === a || d === z, L = d === a || (inR && i % 7 === 0), R = d === z || (inR && i % 7 === 6);
       return <button type="button" class={`tap day ${inR ? 'in' : ''} ${L ? 'l' : ''} ${R ? 'r' : ''} ${end ? 'end' : ''} ${d === today ? 'today' : ''}`} disabled={d < today && d !== a && d !== z} aria-pressed={!!(inR || end)} aria-label={longDay(d) + (d === a ? ', leaving' : d === z ? ', back home' : '')} onClick={() => pick(d)}><i>{+d.slice(8)}</i></button>;
     })}</div></Card>;
 }
 export function When({ t }: { t: Trip }) {
-  const ok = planOk(t).when, d = tripDays(t), base = `/trip/${t.id}`;
+  const [half, setHalf] = useState<string>(), ok = planOk(t).when && !half, d = tripDays(t), base = `/trip/${t.id}`;
   const Time = ({ k, label }: { k: 'leaveTime' | 'backTime'; label: string }) => <input class="time" type="time" aria-label={label} value={t[k]} onChange={e => { const v = (e.target as HTMLInputElement).value; if (/^\d\d:\d\d$/.test(v)) setTrip(t.id, x => ({ ...x, [k]: v })); }} />;
   return <Screen foot={<Main disabled={!ok} onClick={() => { void refresh(t.id); next(t, base + '/route'); }}>{word(t)}</Main>}>
     <Head t={t} n={2} prev={base + '/who'} /><H1>When are you going?</H1>
-    <Lead>{ok ? `${d} day${d === 1 ? '' : 's'}, ${range(t.start!, t.end!)}` : t.start ? 'Now tap the day you’re back.' : 'Tap the day you leave.'}</Lead>
-    <Calendar t={t} />
+    <Lead>{ok ? `${d} day${d === 1 ? '' : 's'}, ${range(t.start!, t.end!)}` : half || t.start ? 'Now tap the day you’re back.' : 'Tap the day you leave.'}</Lead>
+    <Calendar t={t} half={half} setHalf={setHalf} />
     {ok && <Card cls="mt12"><Line pic={<Icon n={t.mode === 'plane' ? 'plane' : 'bag'} />} title="Leave home" sub={withDay(t.start!)} end={<Time k="leaveTime" label="Time you leave home" />} />
       <Line pic={<Icon n="home" />} title="Back home" sub={withDay(t.end!)} end={<Time k="backTime" label="Time you’re back" />} />
       <Line pic={<Bell on={false} />} title="Reminder" sub={t.reminder === 'none' ? 'Off' : 'Before you go'} to={`${base}/remind`} end={<span class="chip"><span>{NAMES.find(x => x[0] === t.reminder)![1].replace('The ', '').replace(/^./, c => c.toUpperCase())}</span></span>} label="Change the reminder" /></Card>}

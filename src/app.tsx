@@ -1,16 +1,17 @@
+import { Component, type ComponentChildren } from 'preact';
 import { useEffect } from 'preact/hooks';
 import { useStore, get } from './store';
 import { useRoute, type Route } from './router';
-import { NotFound } from './ui/kit';
+import { Empty, Main, NotFound, Plain, Screen } from './ui/kit';
 import { Trips, Welcome } from './screens/home';
 import { BagPick, PlacePick, Remind, AlwaysPage, RoutePage, StopPage, StylePage, When, Who } from './screens/plan';
 import { AddItem, Bags, Changes, LearnedPage, FixPage, ItemPage, Leave, Lists, Packed, PersonList, SharedPage, TripPage, Wear } from './screens/trip';
 import { Folding, GuidePage } from './screens/folding';
-import { AddPerson, Family, Profile, Settings } from './screens/family';
+import { AddPerson, Family, Profile, saveCopy, Settings } from './screens/family';
 import { PastTrips, Review, Usuals } from './screens/learn';
 import { GetCopy, GetFit, Share } from './screens/share';
 
-function page(r: Route) {
+function Page({ r }: { r: Route }) {
   const [a, b, c, d] = r.parts, s = get();
   if (!a) return s.trips.length || s.people.length ? <Trips /> : <Welcome />;
   if (a === 'trips') return <Trips />;
@@ -51,6 +52,14 @@ function page(r: Route) {
     default: return <NotFound />;
   }
 }
+/** If a page breaks, say so and offer a way out instead of a blank screen. */
+class Guard extends Component<{ children: ComponentChildren }, { broke: boolean }> {
+  state = { broke: false };
+  static getDerivedStateFromError() { return { broke: true }; }
+  render() {
+    return this.state.broke ? <Screen foot={<><Main to="/trips" replace>See my trips</Main><Plain onClick={() => void saveCopy()}>Save a backup</Plain></>}><div class="top" /><Empty page title="This page didn’t open">Your trips and lists are still on this device.</Empty></Screen> : this.props.children;
+  }
+}
 export function App() {
   useStore();
   const r = useRoute();
@@ -60,5 +69,5 @@ export function App() {
     // Screen readers land on the new page's heading; a search box that took the focus keeps it.
     if (!(document.activeElement instanceof HTMLInputElement) && !r.q.s) h?.focus({ preventScroll: true });
   }, [r.path]);
-  return <div class="app" key={r.path}>{page(r)}</div>;
+  return <div class="app" key={r.path}><Guard><Page r={r} /></Guard></div>;
 }
