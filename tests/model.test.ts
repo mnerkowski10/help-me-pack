@@ -94,7 +94,7 @@ describe('lists', () => {
       if (age >= 3) expect(get(t, 'x:briefs')!.qty).toBeGreaterThanOrEqual(outfits(days, true)); else expect(get(t, 'x:diapers')).toBeTruthy();
     }
   });
-  it('shared things go to the bag with the most room', () => { const { s, t } = made(); const f = allFits(t, s.people).sort((a, b) => b.room - a.room)[0]; expect(t.items.filter(i => i.pid === 'all' && i.where === 'bag').every(i => i.bagId === f.bag.id)).toBe(true); });
+  it('shared things go to the grown-up’s bag with the most room', () => { const { s, t } = made(); const f = allFits(t, s.people).filter(x => x.bag.people.some(id => s.people.find(p => p.id === id)!.age >= 16)).sort((a, b) => b.room - a.room)[0]; expect(t.items.filter(i => i.pid === 'all' && i.where === 'bag').every(i => i.bagId === f.bag.id)).toBe(true); });
   it('drawn outfits only use what is on the list', () => { const { t } = made(); for (const st of t.stops) for (const p of t.people) for (const o of outfitsFor(t, p, st, stopWx(st)!)) { expect(o.items.length).toBeGreaterThan(1); expect(o.items.every(i => t.items.includes(i) && i.pid === p)).toBe(true); } });
 });
 
@@ -223,6 +223,12 @@ describe('learning', () => {
   it('someone who brings leggings along gets them back without a bigger pile', () => { const s = live1([{ id: 'a', start: '2026-12-01', days: 9, hi: 60, lo: 45, edit: { 'n:leggings': 1 } }]), n = next1(s, 9, 60, 45); expect(n.q('n:leggings')).toBe(1); expect(sumB(n, 'n')).toBeLessThanOrEqual(sumB(blank(9, 60, 45), 'n') + 1); });
   it('settles down: following the list exactly changes nothing', () => { const h = ['2026-02-01', '2026-05-01', '2026-08-01', '2026-11-01'].map((start, i): Past => ({ id: 'q' + i, start, hi: 68, lo: 52 })), n = next1(live1(h), 5, 68, 52), b = blank(5, 68, 52); expect(n.t.items.map(i => i.id + i.qty)).toEqual(b.t.items.map(i => i.id + i.qty)); expect(plan(n.s, n.t).lessons).toEqual([]); });
   it('keeps to what they wear instead of drifting lower every trip', () => { let q = 99; const hist: Past[] = []; for (let i = 0; i < 6; i++) { hist.push({ id: 'z' + i, start: addDays('2025-10-01', i * 80), days: 8, hi: 75, lo: 60 }); const s = live1(hist.map(h => ({ ...h }))), n = s.trips.map(t => ({ ...t, items: t.items.map(x => x.id === 't:tee' ? { ...x, unworn: Math.max(0, x.qty - 4) } : x) })); q = next1({ ...s, trips: n }, 8, 75, 60).q('t:tee'); } expect(q).toBeGreaterThanOrEqual(4); expect(q).toBeLessThanOrEqual(5); });
+  it('the usuals page says what the next list will do', () => {
+    const s = live1([{ id: 'a', start: '2026-12-01', days: 8, hi: 60, lo: 47, unworn: { 't:jeans': 1 } }]), n = next1(s, 8, 60, 47), u = usuals(s, s.people[1]);
+    for (const k of ['jeans', 'pants']) expect(u.find(x => x.key === k)?.next ?? 0).toBe(n.q('t:' + k));
+    const plain = live1([{ id: 'a', start: '2026-12-01', days: 8, hi: 60, lo: 47 }]); plain.trips[0].reviewed = []; expect(usuals(plain, plain.people[1]).some(x => x.checked)).toBe(false);
+  });
+  it('shared things go in a grown-up’s bag', () => { const { t, s } = made() as any, kids = new Set(s.people.filter((p: any) => p.age < 16).map((p: any) => p.id)); for (const i of t.items) if (i.pid === 'all' && i.bagId) expect(t.bags.find((b: any) => b.id === i.bagId).people.every((p: string) => kids.has(p))).toBe(false); });
   it('shows it all on the usuals page', () => { const s = live1([{ id: 'a', start: '2026-12-01', days: 8, hi: 75, lo: 60, unworn: { 't:tee': 2 }, own: { Snorkel: 't' } }]), u = usuals(s, s.people[1]), tee = u.find(x => x.key === 'tee')!; expect(tee.worn).toBe(tee.packed - 2); expect(tee.next).toBeGreaterThan(0); expect(tee.said).toMatch(/wore/); expect(u.find(x => x.key === 'c:snorkel')).toMatchObject({ name: 'Snorkel', next: 1 }); expect(context(s.trips[0]).days).toBe(8); expect(learned(s, s.people[1], 'tee', 7, context(s.trips[0])).qty).toBeLessThan(7); });
 });
 

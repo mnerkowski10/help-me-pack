@@ -31,7 +31,7 @@ export function Trips() {
   const next = (t: Trip) => { const k = planOk(t); return `/trip/${t.id}/${!k.who ? 'who' : !k.when ? 'when' : !k.where ? 'route' : 'style'}`; };
   const soonest = cur[0], ios = /iPhone|iPad/.test(navigator.userAgent) && !standalone();
   return <Screen tabs={<Tabs on="Trips" />}><H1 cls="first">Trips</H1>
-    {home.map(t => <Tap to={`/trip/${t.id}/review`} cls="strip tall"><Icon n="home" size={26} c={WHITE} /><span class="text"><b>Welcome home from {tripName(t)}</b><small>Tell us what you didn’t wear</small></span><Go c={DIM} /></Tap>)}
+    {home.map(t => <Tap to={`/trip/${t.id}/review`} cls="strip tall"><Icon n="home" size={26} c={WHITE} /><span class="text"><b>Home from {tripName(t)}</b><small>Tell us what you didn’t wear</small></span><Go c={DIM} /></Tap>)}
     {soonest && <TripCard t={soonest} />}
     {cur.slice(1).map(t => { const c = count(checkable(t)); return <Tap to={`/trip/${t.id}`} cls="strip tall"><Icon n="trips" size={26} c={WHITE} /><span class="text"><b>{tripName(t)}</b><small>{range(t.start!, t.end!)}, {c.done} of {c.all} packed</small></span><Go c={DIM} /></Tap>; })}
     {ios && cur.length > 0 && !s.installTip && <div class="note mt12"><p><b>Keep your lists safe.</b> Safari can clear them after a week without a visit. The home screen app keeps them.</p><div class="btns"><Tap cls="pill" to="/settings"><span>Show me how</span></Tap><Tap cls="pill" onClick={() => set(x => ({ ...x, installTip: true }))}><span>Not now</span></Tap></div></div>}

@@ -37,7 +37,7 @@ it('a family’s first trip, and a second one that learned from it', async () =>
   set(s => ({ ...s, trips: s.trips.map(t => ({ ...t, items: t.items.map(i => ({ ...i, packed: true })) })) })); await settle(); location.hash = `#/trip/${id}/packed`; await new Promise(r => setTimeout(r, 20)); await settle(); shot('packed'); expect(text()).toMatch(/Let’s go/);
   await reopen(); expect(trip().items.length).toBeGreaterThan(60);
   // Home again: the short check.
-  await open('#/trips', '2027-04-20'); shot('home-again'); await tap(/Welcome home from Portugal/); expect(title()).toBe('Welcome home'); shot('closed'); while (has(/Just closed|Just/)) { break; }
+  await open('#/trips', '2027-04-20'); shot('home-again'); await tap(/Home from Portugal/); expect(title()).toBe('Welcome home'); shot('closed'); while (has(/Just closed|Just/)) { break; }
   await tap('Next'); expect(title()).toBe('What didn’t Nora wear?'); shot('review-nora'); await tap('Next, Theo');
   const jeans = row(trip(), 'Theo', 'jeans'); await tap(/^Jeans/); await tap(/^T-shirts/, /^T-shirts/); shot('review-theo'); await tap('Umbrella'); await tap('Something else'); await type('missing', 'Fishing rod'); await tap('Add Fishing rod'); shot('review-missed');
   await tap('Next, June', 'Next, Otis', 'Save'); expect(title()).toBe('Nora’s usuals'); shot('usuals'); void jeans;

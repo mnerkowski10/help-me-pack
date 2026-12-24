@@ -1,5 +1,5 @@
 // Works out what each person should bring. Every number here has a reason the app can show.
-import type { Activity, Item, Person, Place, Reason, State, Style, Trip } from './types';
+import type { Activity, Bag, Item, Person, Place, Reason, State, Style, Trip } from './types';
 import { KINDS, SHARED, isKid, tileName } from './catalog';
 import { ageNow, people as tripPeople, stopDates, tripDays } from './trip';
 import { deg } from './weather';
@@ -198,12 +198,12 @@ export function onlyLearned(s: State, t: Trip): boolean {
   try { const a = JSON.parse(t.listed || '[]'), b = JSON.parse(fingerprint(s, t)); return JSON.stringify(a.slice(0, -1)) === JSON.stringify(b.slice(0, -1)); } catch { return false; }
 }
 
-/** Shared things go in the bag with the most room. */
+/** Shared things go in a grown-up's bag where there is one, the bag with the most room first. */
 export function placeShared(t: Trip, items: Item[], ps: Person[]): Item[] {
   const out = items.map(i => ({ ...i }));
   for (const i of out) if (i.pid === 'all' && i.where === 'bag' && !t.bags.some(b => b.id === i.bagId)) {
     const others = out.filter(o => o !== i && (o.pid !== 'all' || o.bagId));
-    const best = t.bags.map(b => bagFit({ bags: t.bags, items: others }, b, ps)).sort((a, b) => (b.room - b.out) - (a.room - a.out))[0];
+    const adult = (b: Bag) => b.people.some(id => (ps.find(p => p.id === id)?.age ?? 0) >= 16), fits = t.bags.map(b => bagFit({ bags: t.bags, items: others }, b, ps)).sort((a, b) => (b.room - b.out) - (a.room - a.out)), best = fits.find(f => adult(f.bag) && f.room >= 2) || fits[0];
     i.bagId = best?.bag.id;
   }
   return out;

@@ -146,16 +146,19 @@ export function extras(s: State, p: Person, known: Set<string>, ctx: Ctx, skip?:
 }
 
 // ---------- what the Usuals page shows ----------
-export type Usual = { key: string; name?: string; packed: number; worn: number; next: number; trips: number; said?: string; pin?: 'always' | 'never' };
+export type Usual = { key: string; name?: string; packed: number; worn: number; next: number; trips: number; checked: boolean; said?: string; note?: string; pin?: 'always' | 'never' };
 export function usuals(s: State, p: Person, now?: string): Usual[] {
   const T = pastTrips(s, p.id).filter(t => (t.end || '') < (now || today()) || t.reviewed.includes(p.id));
   const ref = T[0], ctx = ref ? context(ref) : undefined, keys = new Map<string, Item | undefined>();
   for (const t of T) for (const i of t.items) if (i.pid === p.id && !keys.has(keyOf(i)) && (i.custom || i.rec === 0 || KINDS[i.kind].wearable || i.removed)) keys.set(keyOf(i), i);
   for (const t of T) for (const m of t.missed || []) if (m.pid === p.id && !keys.has(m.key)) keys.set(m.key, undefined);
   for (const k of Object.keys(p.pins || {})) if (!keys.has(k)) keys.set(k, undefined);
+  // The same swaps the lists make: jeans nobody wore give way to the pants they did.
+  const swaps: Record<string, Learned> = {};
+  if (ref && ctx) for (const team of TEAMS) Object.assign(swaps, teamed(s, p, team, Object.fromEntries(team.kinds.map(k => [k, ref.items.find(i => i.pid === p.id && i.kind === k)?.rec || 0])), ctx, undefined, now));
   const out = [...keys].map(([key, i]) => {
-    const h = seen(s, p.id, key, undefined, now).filter(x => T.includes(x.trip)), had = h.filter(x => x.packed > 0), rec = i?.rec ?? 0, l = ctx ? learned(s, p, key, rec, ctx, undefined, now) : undefined;
-    return { key, name: i?.name || T.flatMap(t => t.missed || []).find(m => m.key === key)?.name, packed: had.length ? Math.max(1, avg(had, x => x.packed)) : 0, worn: had.length ? avg(had, x => x.worn) : 0, next: p.pins?.[key] === 'never' ? 0 : l ? l.qty : p.pins?.[key] === 'always' ? 1 : 0, trips: h.length, said: l?.reason?.text, pin: p.pins?.[key] };
+    const h = seen(s, p.id, key, undefined, now).filter(x => T.includes(x.trip)), had = h.filter(x => x.packed > 0), rec = i?.rec ?? 0, l = !ctx ? undefined : rec && swaps[key] || learned(s, p, key, rec, ctx, undefined, now);
+    return { key, name: i?.name || T.flatMap(t => t.missed || []).find(m => m.key === key)?.name, packed: had.length ? Math.max(1, avg(had, x => x.packed)) : 0, worn: had.length ? avg(had, x => x.worn) : 0, next: p.pins?.[key] === 'never' ? 0 : l ? l.qty : p.pins?.[key] === 'always' ? 1 : 0, trips: h.length, checked: had.some(x => x.checked), said: l?.reason?.text, note: l?.note?.text, pin: p.pins?.[key] };
   });
   const order = Object.keys(KINDS);
   return out.filter(u => u.trips > 0 || u.pin).sort((a, b) => (order.indexOf(a.key) + 1 || 999) - (order.indexOf(b.key) + 1 || 999));
